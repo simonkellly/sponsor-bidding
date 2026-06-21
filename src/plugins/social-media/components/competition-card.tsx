@@ -11,8 +11,8 @@ import {
 } from "lucide-react"
 import type { ReactNode } from "react"
 import { toast } from "sonner"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
 import {
   Card,
   CardContent,
@@ -20,17 +20,17 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@si/ui/card"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { formatDateRange, formatDateTimeInDublin } from "@si/ui/date-format"
 import {
-  formatDateRange,
-  formatDateTimeInDublin,
-} from "@/lib/format/irish-dates"
-import { formatWcaEventLabel, formatWcaEventShortLabel } from "@/lib/wca-events"
+  formatWcaEventLabel,
+  formatWcaEventShortLabel,
+} from "@si/sponsorship/react/wca-events"
 import type { SocialMediaDashboardCompetition } from "@/plugins/social-media/use-social-media-dashboard"
 
 const VISIBLE_EVENT_COUNT = 4

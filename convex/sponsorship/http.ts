@@ -1,11 +1,11 @@
 import type { HttpRouter } from "convex/server"
 import { betterAuth } from "better-auth"
+import { env } from "@/convex/_generated/server"
 import {
   createSponsorAuthOptions,
   resolveSponsorAuthRuntimeConfig,
   sponsorAuthComponent,
-} from "@/convex/plugins/sponsor/auth/server"
-import { env } from "@/convex/_generated/server"
+} from "@/convex/sponsorship/auth/server"
 
 function normalizeOrigin(value: string | undefined): string | undefined {
   if (value === undefined) {

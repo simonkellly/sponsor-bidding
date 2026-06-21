@@ -1,5 +1,5 @@
 import { ObjectAvatar } from "@/components/object-avatar"
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   Command,
   CommandDialog,

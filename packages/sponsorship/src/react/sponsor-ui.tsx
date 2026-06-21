@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react"
-import { Spinner } from "@/components/ui/spinner"
-import { cn } from "@/lib/utils"
+import { Spinner } from "@si/ui/spinner"
+import { cn } from "@si/ui/utils"
 
 export function SponsorFeatureIcon({
   icon: Icon,

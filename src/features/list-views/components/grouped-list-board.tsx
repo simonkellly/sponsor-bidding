@@ -1,9 +1,9 @@
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@si/ui/badge"
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible"
+} from "@si/ui/collapsible"
 import type { ItemGroup } from "@/features/list-views/group-items"
 import type { ReactNode } from "react"
 

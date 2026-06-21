@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import { api } from "@/convex/_generated/api"
 import type { Doc } from "@/convex/_generated/dataModel"
 import { useMutation, useQuery } from "convex/react"

@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,

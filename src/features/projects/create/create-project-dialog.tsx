@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   Dialog,
   DialogClose,
@@ -8,15 +8,15 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@si/ui/dialog"
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+} from "@si/ui/field"
+import { Input } from "@si/ui/input"
 import { MarkdownEditorField } from "@/features/shared/markdown-editor-field"
 import type { Doc } from "@/convex/_generated/dataModel"
 import { api } from "@/convex/_generated/api"

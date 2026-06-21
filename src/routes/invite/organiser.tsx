@@ -3,13 +3,13 @@ import { useAuthActions } from "@convex-dev/auth/react"
 import { useQuery } from "convex/react"
 import { useCallback } from "react"
 import { api } from "@/convex/_generated/api"
-import { Button } from "@/components/ui/button"
-import { CardContent } from "@/components/ui/card"
+import { Button } from "@si/ui/button"
+import { CardContent } from "@si/ui/card"
 import {
   AuthCallbackPage,
   PublicAuthMessage,
 } from "@/components/public-auth-card"
-import { formatDateTime } from "@/lib/format/irish-dates"
+import { formatDateTime } from "@si/ui/date-format"
 
 const INVALID_INVITE_MESSAGE =
   "This organiser invite link is invalid, expired, or revoked. Ask the competition team for a new one."

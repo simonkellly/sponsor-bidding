@@ -1,5 +1,5 @@
 import * as UserSelector from "@/components/data-selectors/user-selector"
-import { Field, FieldLabel } from "@/components/ui/field"
+import { Field, FieldLabel } from "@si/ui/field"
 import type { Id } from "@/convex/_generated/dataModel"
 import { TEAM_NAMES } from "@/convex/permissions/shared"
 import type { PublicUser } from "@/convex/users/validators"

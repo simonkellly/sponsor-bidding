@@ -39,15 +39,3 @@ export function sealedAuctionPricingRule(
 ): SealedAuctionPricingRule {
   return framework === "first_sealed" ? "first_price" : "second_price"
 }
-
-export type {
-  SponsorshipAuctionEmailType,
-  SponsorshipEmailContext,
-  SponsorshipEmailRecipient,
-  SponsorshipEmailType,
-  SponsorshipLifecycleEmailType,
-  SponsorshipOutcomeEmailType,
-  SponsorOtpAuthType,
-  SponsorPortalOtpEmailProps,
-  SponsorPortalOtpPurpose,
-} from "./validators"

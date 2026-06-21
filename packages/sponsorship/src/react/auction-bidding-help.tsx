@@ -4,16 +4,16 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
+} from "@si/ui/dialog"
 import {
   SponsorFrameworkGuideCard,
   SponsorFrameworkGuideGrid,
-} from "@/plugins/sponsor/components/sponsor-framework-guide-card"
+} from "./sponsor-framework-guide-card"
 import {
   auctionFrameworkLabel,
   type SponsorshipAuctionFramework,
-} from "@/convex/plugins/sponsor/lib/types"
-import { SPONSORSHIP_BIDDING_HELP_TITLE } from "@/plugins/sponsor/lib/sponsorship-ui"
+} from "../domain/auction-framework"
+import { SPONSORSHIP_BIDDING_HELP_TITLE } from "./sponsorship-ui"
 
 export function AuctionBiddingHelpOverview() {
   return <SponsorFrameworkGuideGrid />

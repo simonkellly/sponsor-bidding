@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { AuctionCompetitionSummaryPanel } from "./competition-summary-panel"
-import { formatDate, formatDateRange } from "@/lib/format/irish-dates"
+import { formatDate, formatDateRange } from "@si/ui/date-format"
 
 const irishDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-IE", {

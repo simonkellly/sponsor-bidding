@@ -1,12 +1,12 @@
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { Alert, AlertDescription } from "@si/ui/alert"
+import { Button } from "@si/ui/button"
 import {
   Card,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@si/ui/card"
 import { IntegrationStatusBadge } from "@/features/integrations/integration-status-badge"
 import type { TaskIntegrationStatus } from "@/convex/integrations/taskIntegrations/validators"
 import { cn } from "@/lib/utils"

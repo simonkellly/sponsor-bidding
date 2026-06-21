@@ -8,15 +8,15 @@ import {
   type ExtendableAutoFormProps,
   type FieldWrapperProps,
 } from "@autoform/react"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Button } from "@si/ui/button"
+import { Checkbox } from "@si/ui/checkbox"
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+} from "@si/ui/field"
+import { Input } from "@si/ui/input"
 import { cn } from "@/lib/utils"
 import type * as React from "react"
 import type { FieldValues } from "react-hook-form"

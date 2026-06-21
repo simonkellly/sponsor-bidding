@@ -1,10 +1,10 @@
-import { sponsorshipFrameworkGuide } from "@/plugins/sponsor/lib/sponsor-guide"
+import { sponsorshipFrameworkGuide } from "./sponsor-guide"
 import {
   auctionFrameworkLabel,
   type SponsorshipAuctionFramework,
-} from "@/convex/plugins/sponsor/lib/types"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+} from "../domain/auction-framework"
+import { Alert, AlertDescription, AlertTitle } from "@si/ui/alert"
+import { Card, CardContent, CardHeader, CardTitle } from "@si/ui/card"
 
 function GuideBulletList({
   title,

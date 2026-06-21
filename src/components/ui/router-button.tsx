@@ -1,5 +1,5 @@
 import { createLink } from "@tanstack/react-router"
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import { forwardRef } from "react"
 
 export const RouterButton = createLink(

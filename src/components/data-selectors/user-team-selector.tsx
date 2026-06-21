@@ -1,5 +1,5 @@
 import { ObjectAvatar } from "@/components/object-avatar"
-import { Avatar, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
+import { Avatar, AvatarGroup, AvatarGroupCount } from "@si/ui/avatar"
 import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"
 import type { PublicUser } from "@/convex/users/validators"

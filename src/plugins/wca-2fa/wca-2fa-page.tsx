@@ -9,10 +9,10 @@ import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { Page, PAGE_CONTENT_PADDING } from "@/components/layout/page"
 import { AbilityRouteGuard } from "@/features/auth"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Alert, AlertDescription, AlertTitle } from "@si/ui/alert"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@si/ui/card"
 import {
   InputOTP,
   InputOTPGroup,

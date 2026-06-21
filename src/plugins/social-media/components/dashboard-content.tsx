@@ -1,7 +1,7 @@
 import { RefreshCw } from "lucide-react"
 import { Page } from "@/components/layout/page"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { Alert, AlertDescription, AlertTitle } from "@si/ui/alert"
+import { Button } from "@si/ui/button"
 import { CompetitionCard } from "@/plugins/social-media/components/competition-card"
 import type { SocialMediaDashboardCompetition } from "@/plugins/social-media/use-social-media-dashboard"
 

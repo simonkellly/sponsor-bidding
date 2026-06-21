@@ -9,9 +9,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+} from "@si/ui/alert-dialog"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
 import {
   Card,
   CardAction,
@@ -19,7 +19,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@si/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -28,7 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@si/ui/dialog"
 import { EmojiPickerPopover } from "@/components/ui/emoji-picker"
 import type { api } from "@/convex/_generated/api"
 import { MarkdownEditorField } from "@/features/shared/markdown-editor-field"

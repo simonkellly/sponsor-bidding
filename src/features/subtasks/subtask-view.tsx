@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import { PlusIcon, CassetteTapeIcon, CircleCheck } from "lucide-react"
 import { api } from "@/convex/_generated/api"
 import type { TaskSubtaskView } from "@/convex/tasks/queries"
@@ -8,8 +8,8 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible"
-import { Badge } from "@/components/ui/badge"
+} from "@si/ui/collapsible"
+import { Badge } from "@si/ui/badge"
 import { SUBTASK_LIST_GRID_CLASS } from "@/features/list-views/components/list-board-columns"
 import { SubtaskDisplayOptionsPopover } from "@/features/subtasks/subtask-display-options"
 import {

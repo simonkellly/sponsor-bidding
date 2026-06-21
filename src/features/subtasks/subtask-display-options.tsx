@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
+import { Button } from "@si/ui/button"
+import { Label } from "@si/ui/label"
 import {
   Popover,
   PopoverContent,
@@ -7,7 +7,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { Switch } from "@/components/ui/switch"
+import { Switch } from "@si/ui/switch"
 import type { SubtaskDisplayOptions } from "@/features/subtasks/subtask-display-storage"
 import { SquareDashedKanbanIcon } from "lucide-react"
 import { useId } from "react"

@@ -4,7 +4,7 @@ import * as TaskDateSelector from "@/components/data-selectors/task-date-selecto
 import * as TaskLabelSelector from "@/components/data-selectors/task-label-selector"
 import * as TaskOwnerSelector from "@/components/data-selectors/task-owner-selector"
 import * as TaskStatusSelector from "@/components/data-selectors/task-status-selector"
-import { Card } from "@/components/ui/card"
+import { Card } from "@si/ui/card"
 import { api } from "@/convex/_generated/api"
 import { taskInlineIndicatorPropsFromRow } from "@/features/subtasks/task-inline-indicator-props"
 import { TaskInlineIndicators } from "@/features/subtasks/task-inline-indicators"

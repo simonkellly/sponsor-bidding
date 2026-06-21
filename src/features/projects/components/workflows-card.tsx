@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -12,7 +12,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { Switch } from "@/components/ui/switch"
+import { Switch } from "@si/ui/switch"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
 import type { TaskIntegrationStatus } from "@/convex/integrations/taskIntegrations/validators"

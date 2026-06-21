@@ -1,6 +1,6 @@
 import { Page } from "@/components/layout/page"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button } from "@si/ui/button"
+import { Input } from "@si/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useTaskListPage } from "@/features/tasks/list/task-list-context"
 import type { ReactNode } from "react"

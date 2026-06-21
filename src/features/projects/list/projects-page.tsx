@@ -1,5 +1,5 @@
 import { Page, PAGE_CONTENT_PADDING_SCROLL } from "@/components/layout/page"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsList, TabsTrigger } from "@si/ui/tabs"
 import { Can } from "@/features/auth"
 import { CreateProjectDialog } from "@/features/projects/create/create-project-dialog"
 import {

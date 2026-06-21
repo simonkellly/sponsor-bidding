@@ -9,7 +9,7 @@ import {
   type UserFaceAppearance,
 } from "@/components/data-selectors/user-selector-model"
 import type { ObjectAvatar } from "@/components/object-avatar"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@si/ui/avatar"
 import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"
 import type { SubtaskViewOwner } from "@/convex/tasks/queries"

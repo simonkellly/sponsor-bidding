@@ -1,14 +1,14 @@
 import { CheckIcon } from "lucide-react"
 import * as React from "react"
 import { useTheme } from "@/components/theme-provider"
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { builtInThemes } from "@/lib/theme-constants"
+import { builtInThemes } from "@si/ui/theme-constants"
 
 const PIXEL_STORAGE_KEY = "theme-pixel"
 

@@ -3,8 +3,8 @@ import * as TaskDateSelector from "@/components/data-selectors/task-date-selecto
 import * as TaskLabelSelector from "@/components/data-selectors/task-label-selector"
 import * as TaskOwnerSelector from "@/components/data-selectors/task-owner-selector"
 import * as TaskStatusSelector from "@/components/data-selectors/task-status-selector"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@si/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@si/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@si/ui/dialog"
 import {
   Item,
   ItemActions,

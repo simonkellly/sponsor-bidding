@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
 import type { DiscordLink } from "@/convex/users/validators"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@si/ui/avatar"
 import {
   Command,
   CommandEmpty,

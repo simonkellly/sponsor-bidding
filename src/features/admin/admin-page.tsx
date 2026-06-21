@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react"
 import { ShieldAlertIcon, UsersIcon, WorkflowIcon } from "lucide-react"
 import { useState, type ReactNode } from "react"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@si/ui/tabs"
 import { AdminImpersonationPage } from "@/features/admin/impersonation"
 import { AdminTeamsPage } from "@/features/admin/teams"
 import { isAdminTab, type AdminTab } from "@/features/admin/types"

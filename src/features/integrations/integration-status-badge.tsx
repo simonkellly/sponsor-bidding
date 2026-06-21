@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@si/ui/badge"
 import type { TaskIntegrationStatus } from "@/convex/integrations/taskIntegrations/validators"
 import { cn } from "@/lib/utils"
 

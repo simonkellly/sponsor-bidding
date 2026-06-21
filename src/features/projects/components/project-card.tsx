@@ -1,11 +1,11 @@
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@si/ui/badge"
 import {
   Card,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@si/ui/card"
 import { PHASE_COLOR_CLASSES } from "@/components/data-selectors/phase-meta"
 import { PROJECT_STATUS_LABELS } from "@/features/projects/project-status"
 import type { ProjectStatus } from "@/convex/projects/statuses"

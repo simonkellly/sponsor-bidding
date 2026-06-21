@@ -4,8 +4,8 @@ import {
   PageCardContent,
   PageCardFooter,
 } from "@/components/page-card"
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
+import { Button } from "@si/ui/button"
+import { Label } from "@si/ui/label"
 import {
   Item,
   ItemActions,

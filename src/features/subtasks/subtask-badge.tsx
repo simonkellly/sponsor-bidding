@@ -1,6 +1,6 @@
 import { CassetteTapeIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@si/ui/badge"
 import {
   Tooltip,
   TooltipContent,

@@ -1,5 +1,5 @@
 import { ObjectAvatar } from "@/components/object-avatar"
-import { Avatar } from "@/components/ui/avatar"
+import { Avatar } from "@si/ui/avatar"
 import { api } from "@/convex/_generated/api"
 import type { Doc } from "@/convex/_generated/dataModel"
 import type { SelectedTaskOwner as SelectedOwner } from "@/components/data-selectors/task-selector-model"

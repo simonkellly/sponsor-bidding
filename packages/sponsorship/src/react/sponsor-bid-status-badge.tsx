@@ -1,8 +1,8 @@
-import type { SponsorBidStatus } from "@/convex/plugins/sponsor/lib/sponsorBidStatus"
-import { sponsorBidStatusLabel } from "@/plugins/sponsor/lib/sponsorship-ui"
+import type { SponsorBidStatus } from "../domain/sponsor-bid-status"
+import { sponsorBidStatusLabel } from "./sponsorship-ui"
 import { Check, X } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { cn } from "@/lib/utils"
+import { Badge } from "@si/ui/badge"
+import { cn } from "@si/ui/utils"
 
 type SponsorBidStatusBadgeSize = "compact" | "default"
 

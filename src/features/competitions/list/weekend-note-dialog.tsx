@@ -1,13 +1,13 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+} from "@si/ui/dialog"
+import { Input } from "@si/ui/input"
+import { Label } from "@si/ui/label"
 import { cn } from "@/lib/utils"
 import { PencilIcon } from "lucide-react"
 import { useState } from "react"

@@ -5,7 +5,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@si/ui/card"
 import { EditDetailsFormDialog } from "@/features/shared/edit-details-form-dialog"
 import { ObjectWatchButton } from "@/features/subscriptions/object-watch-button"
 import type { CompetitionOrProjectRef } from "@/convex/utils"

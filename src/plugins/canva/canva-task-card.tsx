@@ -1,13 +1,13 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Spinner } from "@/components/ui/spinner"
+} from "@si/ui/dialog"
+import { Input } from "@si/ui/input"
+import { Spinner } from "@si/ui/spinner"
 import { api } from "@/convex/_generated/api"
 import { unknownErrorMessage } from "@/convex/integrations/errorPayload"
 import {

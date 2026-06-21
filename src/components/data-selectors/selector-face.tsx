@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import { cn } from "@/lib/utils"
 import type { ComponentProps, ElementType, ReactNode } from "react"
 import { SELECTOR_ICON_BUTTON_CLASS } from "./selector-layout"

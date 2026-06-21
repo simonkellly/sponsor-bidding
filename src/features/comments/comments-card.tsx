@@ -9,10 +9,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+} from "@si/ui/alert-dialog"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@si/ui/card"
 import { EmojiPickerPopover } from "@/components/ui/emoji-picker"
 import type { api } from "@/convex/_generated/api"
 import type { CommentTargetRef } from "@/convex/utils"

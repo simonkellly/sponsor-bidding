@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -7,9 +7,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+} from "@si/ui/dialog"
+import { Input } from "@si/ui/input"
+import { Label } from "@si/ui/label"
 import { MarkdownEditorField } from "@/features/shared/markdown-editor-field"
 import { PencilIcon } from "lucide-react"
 import { useState } from "react"

@@ -1,8 +1,8 @@
 import { Dot } from "@/components/data-selectors/phase-selector"
 import { Page, PAGE_CONTENT_PADDING_SCROLL } from "@/components/layout/page"
 import { PageListMessage } from "@/components/layout/page-list-message"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
 import { api } from "@/convex/_generated/api"
 import {
   formatCompetitionCountdown,

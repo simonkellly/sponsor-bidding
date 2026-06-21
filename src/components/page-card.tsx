@@ -5,8 +5,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
+} from "@si/ui/card"
+import { Label } from "@si/ui/label"
 import { cn } from "@/lib/utils"
 
 type CompetitionCardProps = {

@@ -3,9 +3,9 @@ import {
   PageCardContent,
   PageCardFooter,
 } from "@/components/page-card"
-import { Alert, AlertAction, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Alert, AlertAction, AlertTitle } from "@si/ui/alert"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
 import { AddTaskReviewerButton } from "@/features/tasks/components/add-task-reviewer-button"
 import {
   Item,

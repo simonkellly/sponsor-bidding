@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { resolveSponsorshipLifecycle } from "./sponsorshipLifecycle"
+import { resolveSponsorshipLifecycle } from "./competition-lifecycle"
 
 describe("resolveSponsorshipLifecycle", () => {
   test("returns upcoming before the event starts", () => {

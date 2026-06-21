@@ -1,5 +1,5 @@
 import { Dot } from "@/components/data-selectors/phase-selector"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@si/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { api } from "@/convex/_generated/api"
 import type { CompetitionOrProjectRef } from "@/convex/utils"

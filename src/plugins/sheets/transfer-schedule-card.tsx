@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Label } from "@/components/ui/label"
+import { Button } from "@si/ui/button"
+import { Checkbox } from "@si/ui/checkbox"
+import { Label } from "@si/ui/label"
 import {
   TaskIntegrationCardShell,
   type TaskIntegrationCardActions,

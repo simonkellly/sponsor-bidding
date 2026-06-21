@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group"
 import { Page } from "@/components/layout/page"
 import { CompetitionCalendarBoard } from "@/features/competitions/list/competition-calendar-board"

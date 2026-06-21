@@ -13,9 +13,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+} from "@si/ui/alert-dialog"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
 import {
   Card,
   CardAction,
@@ -23,10 +23,10 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@si/ui/card"
 import { Empty, EmptyDescription } from "@/components/ui/empty"
-import { Spinner } from "@/components/ui/spinner"
-import { Switch } from "@/components/ui/switch"
+import { Spinner } from "@si/ui/spinner"
+import { Switch } from "@si/ui/switch"
 import { ObjectAvatar } from "@/components/object-avatar"
 import { DiscordLinkSection } from "@/features/admin/users/discord-link-card"
 import { TeamMembershipChips } from "@/features/admin/users/team-membership-chips"

@@ -5,7 +5,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -13,9 +13,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Spinner } from "@/components/ui/spinner"
-import { formatDateTime } from "@/lib/format/irish-dates"
+} from "@si/ui/dialog"
+import { Spinner } from "@si/ui/spinner"
+import { formatDateTime } from "@si/ui/date-format"
 
 type InviteLink = FunctionReturnType<
   typeof api.competitions.invites.mutations.create

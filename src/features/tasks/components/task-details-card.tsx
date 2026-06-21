@@ -6,14 +6,14 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@si/ui/card"
 import { api } from "@/convex/_generated/api"
 import { TaskInlineIndicators } from "@/features/subtasks/task-inline-indicators"
 import type { FunctionReturnType } from "convex/server"
 import { useMutation, useQuery } from "convex/react"
 import { CornerDownRightIcon } from "lucide-react"
 import { Streamdown } from "streamdown"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@si/ui/badge"
 import type { Id } from "@/convex/_generated/dataModel"
 import { EditDetailsFormDialog } from "@/features/shared/edit-details-form-dialog"
 import { ObjectWatchButton } from "@/features/subscriptions/object-watch-button"

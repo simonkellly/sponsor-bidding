@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import { TaskIntegrationCardShell } from "@/features/integrations/task-integration-card-shell"
 import type { TaskIntegrationCardRow } from "@/features/integrations/task-integration-card-shell"
 import { FileSpreadsheetIcon } from "lucide-react"

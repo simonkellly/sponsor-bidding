@@ -5,8 +5,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Spinner } from "@/components/ui/spinner"
+} from "@si/ui/card"
+import { Spinner } from "@si/ui/spinner"
 
 function PublicAuthCard({ children }: { children: ReactNode }) {
   return (

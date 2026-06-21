@@ -2,8 +2,8 @@ import { SearchIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import { PageListMessage } from "@/components/layout/page-list-message"
 import { ObjectAvatar } from "@/components/object-avatar"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@si/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@si/ui/card"
 import {
   InputGroup,
   InputGroupAddon,

@@ -11,7 +11,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@si/ui/alert-dialog"
 import { Page } from "@/components/layout/page"
 import { UserDetailPanel } from "@/features/admin/users/user-detail-panel"
 import { UsersSidebar } from "@/features/admin/users/users-sidebar"

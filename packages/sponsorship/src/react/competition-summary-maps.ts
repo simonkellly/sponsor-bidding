@@ -1,4 +1,4 @@
-import type { SponsorshipCompetitionSummary } from "@/convex/plugins/sponsor/lib/competitionSnapshot"
+import type { SponsorshipCompetitionSummary } from "../api/portal"
 
 type CompetitionSummaryMapsInput = Pick<
   SponsorshipCompetitionSummary,

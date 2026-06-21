@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import { formatCompetitionShortcut } from "@/features/competitions/competition-shortcut"
 import type { TaskBoardRow } from "@/features/tasks/task-inline-row"
 import { cn } from "@/lib/utils"

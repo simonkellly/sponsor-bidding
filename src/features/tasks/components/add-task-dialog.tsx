@@ -9,7 +9,7 @@ import {
   toTaskViewAssignees,
 } from "@/components/data-selectors/task-selector-model"
 import * as TaskStatusSelector from "@/components/data-selectors/task-status-selector"
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import { ComboboxPortalContainerProvider } from "@/components/ui/combobox"
 import {
   Dialog,
@@ -20,15 +20,15 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@si/ui/dialog"
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+} from "@si/ui/field"
+import { Input } from "@si/ui/input"
 import { PopoverPortalContainerProvider } from "@/components/ui/popover"
 import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"

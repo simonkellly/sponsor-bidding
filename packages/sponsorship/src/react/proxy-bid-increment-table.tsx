@@ -5,11 +5,11 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from "@si/ui/table"
 import {
   PROXY_BID_INCREMENT_ROWS,
   SPONSOR_PROXY_BID_INCREMENTS,
-} from "@/plugins/sponsor/lib/sponsor-guide"
+} from "./sponsor-guide"
 
 export function ProxyBidIncrementTable() {
   return (

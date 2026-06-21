@@ -1,6 +1,6 @@
-import { Label } from "@/components/ui/label"
+import { Label } from "@si/ui/label"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Switch } from "@/components/ui/switch"
+import { Switch } from "@si/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import { useState } from "react"

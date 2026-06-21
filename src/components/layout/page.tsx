@@ -13,7 +13,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,

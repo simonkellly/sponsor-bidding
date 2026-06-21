@@ -7,8 +7,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
+} from "@si/ui/alert-dialog"
+import { Button } from "@si/ui/button"
 import {
   ContextMenu,
   ContextMenuContent,

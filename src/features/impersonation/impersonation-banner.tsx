@@ -3,13 +3,8 @@ import { formatDistanceToNow } from "date-fns"
 import { LogOut, ShieldAlert } from "lucide-react"
 import { useAuthActions } from "@convex-dev/auth/react"
 import { api } from "@/convex/_generated/api"
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@si/ui/alert"
+import { Button } from "@si/ui/button"
 
 export function ImpersonationBanner({
   actorName,

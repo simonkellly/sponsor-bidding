@@ -1,6 +1,6 @@
 import { useState } from "react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
+import { Avatar, AvatarFallback, AvatarImage } from "@si/ui/avatar"
+import { Button } from "@si/ui/button"
 import {
   Item,
   ItemActions,

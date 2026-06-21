@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -8,8 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
+} from "@si/ui/dialog"
+import { Input } from "@si/ui/input"
 import {
   Item,
   ItemActions,
@@ -19,7 +19,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
-import { Label } from "@/components/ui/label"
+import { Label } from "@si/ui/label"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { PhaseColorSelect } from "@/components/data-selectors/phase-color-select"
 import { api } from "@/convex/_generated/api"
