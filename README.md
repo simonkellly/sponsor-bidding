@@ -148,20 +148,20 @@ When deploying on vercel `CONVEX_DEPLOY_KEY` also needs to be set
 
 ## Scripts
 
-| Command                                       | What it does                               |
-| --------------------------------------------- | ------------------------------------------ |
-| `bun run check`                               | format + lint + typecheck + test           |
-| `bun setup` / `bun setup hq` / `standalone`   | Interactive, idempotent profile setup      |
-| `bun dev` / `bun dev hq` / `standalone`       | Start a dev stack (preflight included)     |
-| `bun doctor`                                  | Validate local env for configured profiles |
-| `bun run build:all`                           | Build HQ, portal, and standalone           |
-| `bun run test`                                | Vitest (watch)                             |
-| `bun run test:once`                           | Vitest (CI)                                |
-| `bun run lint` / `lint:fix`                   | Oxlint                                     |
-| `bun run format` / `format:check`             | Oxfmt                                      |
-| `bun run typecheck`                           | tsc + tsgo (Convex)                        |
-| `bun run email:dev`                           | Preview sponsor email templates            |
-| `bun run openapi-ts`                          | Regenerate WCA/Canva API clients           |
+| Command                                     | What it does                               |
+| ------------------------------------------- | ------------------------------------------ |
+| `bun run check`                             | format + lint + typecheck + test           |
+| `bun setup` / `bun setup hq` / `standalone` | Interactive, idempotent profile setup      |
+| `bun dev` / `bun dev hq` / `standalone`     | Start a dev stack (preflight included)     |
+| `bun doctor`                                | Validate local env for configured profiles |
+| `bun run build:all`                         | Build HQ, portal, and standalone           |
+| `bun run test`                              | Vitest (watch)                             |
+| `bun run test:once`                         | Vitest (CI)                                |
+| `bun run lint` / `lint:fix`                 | Oxlint                                     |
+| `bun run format` / `format:check`           | Oxfmt                                      |
+| `bun run typecheck`                         | tsc + tsgo (Convex)                        |
+| `bun run email:dev`                         | Preview sponsor email templates            |
+| `bun run openapi-ts`                        | Regenerate WCA/Canva API clients           |
 
 ## Project layout
 

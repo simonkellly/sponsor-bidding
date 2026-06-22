@@ -5,7 +5,7 @@ import { api as standaloneApi } from "../../apps/standalone-sponsor/convex/_gene
 import { sponsorshipAdminApi } from "@si/sponsorship/api/admin"
 import { sponsorPortalApi } from "@si/sponsorship/api/portal"
 
-type PublicReference = FunctionReference<"query" | "mutation">
+type PublicReference = FunctionReference<"query" | "mutation" | "action">
 
 function names(references: readonly PublicReference[]): string[] {
   return references.map((reference) => getFunctionName(reference))

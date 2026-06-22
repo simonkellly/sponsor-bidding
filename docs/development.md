@@ -10,22 +10,22 @@ bun setup          # choose HQ, standalone, or both
 bun dev            # start the last-used profile
 ```
 
-| Command | Outcome |
-| --- | --- |
-| `bun setup hq` | Configure the Headquarters backend and integrations |
-| `bun setup standalone` | Configure an isolated standalone backend |
-| `bun dev hq` | Run HQ, its Convex backend, and the sponsor portal |
-| `bun dev standalone` | Run the standalone admin, backend, and portal |
-| `bun doctor` | Validate the configured local profiles |
-| `bun doctor --remote` | Also validate remote Convex configuration |
+| Command                | Outcome                                             |
+| ---------------------- | --------------------------------------------------- |
+| `bun setup hq`         | Configure the Headquarters backend and integrations |
+| `bun setup standalone` | Configure an isolated standalone backend            |
+| `bun dev hq`           | Run HQ, its Convex backend, and the sponsor portal  |
+| `bun dev standalone`   | Run the standalone admin, backend, and portal       |
+| `bun doctor`           | Validate the configured local profiles              |
+| `bun doctor --remote`  | Also validate remote Convex configuration           |
 
 Setup is idempotent. In an interactive terminal it prompts for missing values; in non-interactive environments every required value must already exist remotely or be supplied through the process environment. Missing values are reported together and setup fails.
 
 ## Profile boundaries
 
-| Profile | Convex directory | Backend environment | Portal branding |
-| --- | --- | --- | --- |
-| HQ | `convex/` | `.env.local` | `apps/sponsor-portal/.env.hq.local` |
+| Profile    | Convex directory                  | Backend environment                  | Portal branding                             |
+| ---------- | --------------------------------- | ------------------------------------ | ------------------------------------------- |
+| HQ         | `convex/`                         | `.env.local`                         | `apps/sponsor-portal/.env.hq.local`         |
 | Standalone | `apps/standalone-sponsor/convex/` | `apps/standalone-sponsor/.env.local` | `apps/sponsor-portal/.env.standalone.local` |
 
 HQ and standalone must not use the same `VITE_CONVEX_URL`. The CLI checks this before starting either stack. Each developer should use private Convex development deployments rather than sharing one deployment across the team.
