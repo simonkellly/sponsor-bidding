@@ -13,8 +13,8 @@ import {
 import { useSponsors } from "@/plugins/sponsor/hooks/use-sponsorship"
 import {
   competitionPropertyStatusLabel,
-  formatEuroFromCents,
-} from "@/plugins/sponsor/lib/sponsorship-ui"
+  formatMoney,
+} from "@si/sponsorship/react/sponsorship-ui"
 import {
   SponsorPropertySelector,
   SponsorPropertyValueFace,
@@ -101,7 +101,7 @@ export function WinningBidPropertyRow({
       icon={<HandCoinsIcon className="size-4" />}
       label="Winning Bid"
     >
-      <p className="text-sm">{formatEuroFromCents(settlementAmountCents)}</p>
+      <p className="text-sm">{formatMoney(settlementAmountCents, "EUR")}</p>
     </PageCardRow>
   )
 }

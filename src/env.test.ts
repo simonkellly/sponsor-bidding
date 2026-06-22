@@ -5,26 +5,15 @@ function validEnv(overrides: Partial<ClientRuntimeEnv> = {}): ClientRuntimeEnv {
   return {
     VITE_CONVEX_URL: "https://example.convex.cloud",
     VITE_CONVEX_SITE_URL: "https://example.convex.site",
-    VITE_SPONSOR_SITE: undefined,
     ...overrides,
   }
 }
 
 describe("client env", () => {
-  test("parses optional flags as false by default", () => {
+  test("parses client URLs", () => {
     const env = createClientEnv(validEnv())
 
-    expect(env.VITE_SPONSOR_SITE).toBe(false)
-  })
-
-  test("parses truthy flag strings", () => {
-    const env = createClientEnv(
-      validEnv({
-        VITE_SPONSOR_SITE: "TRUE",
-      })
-    )
-
-    expect(env.VITE_SPONSOR_SITE).toBe(true)
+    expect(env.VITE_CONVEX_URL).toBe("https://example.convex.cloud")
   })
 
   test("rejects invalid urls", () => {

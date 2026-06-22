@@ -11,17 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TasksIndexRouteImport } from './routes/tasks/index'
-import { Route as SponsorIndexRouteImport } from './routes/sponsor/index'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as CompetitionsIndexRouteImport } from './routes/competitions/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as TasksIdRouteImport } from './routes/tasks/$id'
-import { Route as SponsorSettingsRouteImport } from './routes/sponsor/settings'
-import { Route as SponsorLoginRouteImport } from './routes/sponsor/login'
-import { Route as SponsorImpersonateRouteImport } from './routes/sponsor/impersonate'
-import { Route as SponsorGuideRouteImport } from './routes/sponsor/guide'
-import { Route as SponsorAuctionsRouteImport } from './routes/sponsor/auctions'
-import { Route as Sponsor404RouteImport } from './routes/sponsor/404'
 import { Route as ProjectsIdRouteImport } from './routes/projects/$id'
 import { Route as PluginsWca2faRouteImport } from './routes/plugins/wca-2fa'
 import { Route as PluginsSponsorshipRouteImport } from './routes/plugins/sponsorship'
@@ -29,11 +22,8 @@ import { Route as PluginsSocialMediaRouteImport } from './routes/plugins/social-
 import { Route as InviteOrganiserRouteImport } from './routes/invite/organiser'
 import { Route as ImpersonateUserRouteImport } from './routes/impersonate/user'
 import { Route as CompetitionsIdRouteImport } from './routes/competitions/$id'
-import { Route as SponsorAuctionsAuctionIdRouteImport } from './routes/sponsor/auctions/$auctionId'
 import { Route as TeamsTeamIdTasksIndexRouteImport } from './routes/teams/$teamId/tasks/index'
 import { Route as TeamsTeamIdProjectsIndexRouteImport } from './routes/teams/$teamId/projects/index'
-import { Route as PluginsSponsorshipAuctionsNewRouteImport } from './routes/plugins/sponsorship_.auctions.new'
-import { Route as PluginsSponsorshipAuctionsAuctionIdEditRouteImport } from './routes/plugins/sponsorship_.auctions.$auctionId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -43,11 +33,6 @@ const IndexRoute = IndexRouteImport.update({
 const TasksIndexRoute = TasksIndexRouteImport.update({
   id: '/tasks/',
   path: '/tasks/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SponsorIndexRoute = SponsorIndexRouteImport.update({
-  id: '/sponsor/',
-  path: '/sponsor/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
@@ -68,36 +53,6 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const TasksIdRoute = TasksIdRouteImport.update({
   id: '/tasks/$id',
   path: '/tasks/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SponsorSettingsRoute = SponsorSettingsRouteImport.update({
-  id: '/sponsor/settings',
-  path: '/sponsor/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SponsorLoginRoute = SponsorLoginRouteImport.update({
-  id: '/sponsor/login',
-  path: '/sponsor/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SponsorImpersonateRoute = SponsorImpersonateRouteImport.update({
-  id: '/sponsor/impersonate',
-  path: '/sponsor/impersonate',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SponsorGuideRoute = SponsorGuideRouteImport.update({
-  id: '/sponsor/guide',
-  path: '/sponsor/guide',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SponsorAuctionsRoute = SponsorAuctionsRouteImport.update({
-  id: '/sponsor/auctions',
-  path: '/sponsor/auctions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Sponsor404Route = Sponsor404RouteImport.update({
-  id: '/sponsor/404',
-  path: '/sponsor/404',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsIdRoute = ProjectsIdRouteImport.update({
@@ -135,12 +90,6 @@ const CompetitionsIdRoute = CompetitionsIdRouteImport.update({
   path: '/competitions/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SponsorAuctionsAuctionIdRoute =
-  SponsorAuctionsAuctionIdRouteImport.update({
-    id: '/$auctionId',
-    path: '/$auctionId',
-    getParentRoute: () => SponsorAuctionsRoute,
-  } as any)
 const TeamsTeamIdTasksIndexRoute = TeamsTeamIdTasksIndexRouteImport.update({
   id: '/teams/$teamId/tasks/',
   path: '/teams/$teamId/tasks/',
@@ -150,18 +99,6 @@ const TeamsTeamIdProjectsIndexRoute =
   TeamsTeamIdProjectsIndexRouteImport.update({
     id: '/teams/$teamId/projects/',
     path: '/teams/$teamId/projects/',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const PluginsSponsorshipAuctionsNewRoute =
-  PluginsSponsorshipAuctionsNewRouteImport.update({
-    id: '/plugins/sponsorship_/auctions/new',
-    path: '/plugins/sponsorship/auctions/new',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const PluginsSponsorshipAuctionsAuctionIdEditRoute =
-  PluginsSponsorshipAuctionsAuctionIdEditRouteImport.update({
-    id: '/plugins/sponsorship_/auctions/$auctionId/edit',
-    path: '/plugins/sponsorship/auctions/$auctionId/edit',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -174,23 +111,13 @@ export interface FileRoutesByFullPath {
   '/plugins/sponsorship': typeof PluginsSponsorshipRoute
   '/plugins/wca-2fa': typeof PluginsWca2faRoute
   '/projects/$id': typeof ProjectsIdRoute
-  '/sponsor/404': typeof Sponsor404Route
-  '/sponsor/auctions': typeof SponsorAuctionsRouteWithChildren
-  '/sponsor/guide': typeof SponsorGuideRoute
-  '/sponsor/impersonate': typeof SponsorImpersonateRoute
-  '/sponsor/login': typeof SponsorLoginRoute
-  '/sponsor/settings': typeof SponsorSettingsRoute
   '/tasks/$id': typeof TasksIdRoute
   '/admin/': typeof AdminIndexRoute
   '/competitions/': typeof CompetitionsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
-  '/sponsor/': typeof SponsorIndexRoute
   '/tasks/': typeof TasksIndexRoute
-  '/sponsor/auctions/$auctionId': typeof SponsorAuctionsAuctionIdRoute
-  '/plugins/sponsorship/auctions/new': typeof PluginsSponsorshipAuctionsNewRoute
   '/teams/$teamId/projects/': typeof TeamsTeamIdProjectsIndexRoute
   '/teams/$teamId/tasks/': typeof TeamsTeamIdTasksIndexRoute
-  '/plugins/sponsorship/auctions/$auctionId/edit': typeof PluginsSponsorshipAuctionsAuctionIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -201,23 +128,13 @@ export interface FileRoutesByTo {
   '/plugins/sponsorship': typeof PluginsSponsorshipRoute
   '/plugins/wca-2fa': typeof PluginsWca2faRoute
   '/projects/$id': typeof ProjectsIdRoute
-  '/sponsor/404': typeof Sponsor404Route
-  '/sponsor/auctions': typeof SponsorAuctionsRouteWithChildren
-  '/sponsor/guide': typeof SponsorGuideRoute
-  '/sponsor/impersonate': typeof SponsorImpersonateRoute
-  '/sponsor/login': typeof SponsorLoginRoute
-  '/sponsor/settings': typeof SponsorSettingsRoute
   '/tasks/$id': typeof TasksIdRoute
   '/admin': typeof AdminIndexRoute
   '/competitions': typeof CompetitionsIndexRoute
   '/projects': typeof ProjectsIndexRoute
-  '/sponsor': typeof SponsorIndexRoute
   '/tasks': typeof TasksIndexRoute
-  '/sponsor/auctions/$auctionId': typeof SponsorAuctionsAuctionIdRoute
-  '/plugins/sponsorship/auctions/new': typeof PluginsSponsorshipAuctionsNewRoute
   '/teams/$teamId/projects': typeof TeamsTeamIdProjectsIndexRoute
   '/teams/$teamId/tasks': typeof TeamsTeamIdTasksIndexRoute
-  '/plugins/sponsorship/auctions/$auctionId/edit': typeof PluginsSponsorshipAuctionsAuctionIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -229,23 +146,13 @@ export interface FileRoutesById {
   '/plugins/sponsorship': typeof PluginsSponsorshipRoute
   '/plugins/wca-2fa': typeof PluginsWca2faRoute
   '/projects/$id': typeof ProjectsIdRoute
-  '/sponsor/404': typeof Sponsor404Route
-  '/sponsor/auctions': typeof SponsorAuctionsRouteWithChildren
-  '/sponsor/guide': typeof SponsorGuideRoute
-  '/sponsor/impersonate': typeof SponsorImpersonateRoute
-  '/sponsor/login': typeof SponsorLoginRoute
-  '/sponsor/settings': typeof SponsorSettingsRoute
   '/tasks/$id': typeof TasksIdRoute
   '/admin/': typeof AdminIndexRoute
   '/competitions/': typeof CompetitionsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
-  '/sponsor/': typeof SponsorIndexRoute
   '/tasks/': typeof TasksIndexRoute
-  '/sponsor/auctions/$auctionId': typeof SponsorAuctionsAuctionIdRoute
-  '/plugins/sponsorship_/auctions/new': typeof PluginsSponsorshipAuctionsNewRoute
   '/teams/$teamId/projects/': typeof TeamsTeamIdProjectsIndexRoute
   '/teams/$teamId/tasks/': typeof TeamsTeamIdTasksIndexRoute
-  '/plugins/sponsorship_/auctions/$auctionId/edit': typeof PluginsSponsorshipAuctionsAuctionIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -258,23 +165,13 @@ export interface FileRouteTypes {
     | '/plugins/sponsorship'
     | '/plugins/wca-2fa'
     | '/projects/$id'
-    | '/sponsor/404'
-    | '/sponsor/auctions'
-    | '/sponsor/guide'
-    | '/sponsor/impersonate'
-    | '/sponsor/login'
-    | '/sponsor/settings'
     | '/tasks/$id'
     | '/admin/'
     | '/competitions/'
     | '/projects/'
-    | '/sponsor/'
     | '/tasks/'
-    | '/sponsor/auctions/$auctionId'
-    | '/plugins/sponsorship/auctions/new'
     | '/teams/$teamId/projects/'
     | '/teams/$teamId/tasks/'
-    | '/plugins/sponsorship/auctions/$auctionId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -285,23 +182,13 @@ export interface FileRouteTypes {
     | '/plugins/sponsorship'
     | '/plugins/wca-2fa'
     | '/projects/$id'
-    | '/sponsor/404'
-    | '/sponsor/auctions'
-    | '/sponsor/guide'
-    | '/sponsor/impersonate'
-    | '/sponsor/login'
-    | '/sponsor/settings'
     | '/tasks/$id'
     | '/admin'
     | '/competitions'
     | '/projects'
-    | '/sponsor'
     | '/tasks'
-    | '/sponsor/auctions/$auctionId'
-    | '/plugins/sponsorship/auctions/new'
     | '/teams/$teamId/projects'
     | '/teams/$teamId/tasks'
-    | '/plugins/sponsorship/auctions/$auctionId/edit'
   id:
     | '__root__'
     | '/'
@@ -312,23 +199,13 @@ export interface FileRouteTypes {
     | '/plugins/sponsorship'
     | '/plugins/wca-2fa'
     | '/projects/$id'
-    | '/sponsor/404'
-    | '/sponsor/auctions'
-    | '/sponsor/guide'
-    | '/sponsor/impersonate'
-    | '/sponsor/login'
-    | '/sponsor/settings'
     | '/tasks/$id'
     | '/admin/'
     | '/competitions/'
     | '/projects/'
-    | '/sponsor/'
     | '/tasks/'
-    | '/sponsor/auctions/$auctionId'
-    | '/plugins/sponsorship_/auctions/new'
     | '/teams/$teamId/projects/'
     | '/teams/$teamId/tasks/'
-    | '/plugins/sponsorship_/auctions/$auctionId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -340,22 +217,13 @@ export interface RootRouteChildren {
   PluginsSponsorshipRoute: typeof PluginsSponsorshipRoute
   PluginsWca2faRoute: typeof PluginsWca2faRoute
   ProjectsIdRoute: typeof ProjectsIdRoute
-  Sponsor404Route: typeof Sponsor404Route
-  SponsorAuctionsRoute: typeof SponsorAuctionsRouteWithChildren
-  SponsorGuideRoute: typeof SponsorGuideRoute
-  SponsorImpersonateRoute: typeof SponsorImpersonateRoute
-  SponsorLoginRoute: typeof SponsorLoginRoute
-  SponsorSettingsRoute: typeof SponsorSettingsRoute
   TasksIdRoute: typeof TasksIdRoute
   AdminIndexRoute: typeof AdminIndexRoute
   CompetitionsIndexRoute: typeof CompetitionsIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
-  SponsorIndexRoute: typeof SponsorIndexRoute
   TasksIndexRoute: typeof TasksIndexRoute
-  PluginsSponsorshipAuctionsNewRoute: typeof PluginsSponsorshipAuctionsNewRoute
   TeamsTeamIdProjectsIndexRoute: typeof TeamsTeamIdProjectsIndexRoute
   TeamsTeamIdTasksIndexRoute: typeof TeamsTeamIdTasksIndexRoute
-  PluginsSponsorshipAuctionsAuctionIdEditRoute: typeof PluginsSponsorshipAuctionsAuctionIdEditRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -372,13 +240,6 @@ declare module '@tanstack/react-router' {
       path: '/tasks'
       fullPath: '/tasks/'
       preLoaderRoute: typeof TasksIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sponsor/': {
-      id: '/sponsor/'
-      path: '/sponsor'
-      fullPath: '/sponsor/'
-      preLoaderRoute: typeof SponsorIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/': {
@@ -407,48 +268,6 @@ declare module '@tanstack/react-router' {
       path: '/tasks/$id'
       fullPath: '/tasks/$id'
       preLoaderRoute: typeof TasksIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sponsor/settings': {
-      id: '/sponsor/settings'
-      path: '/sponsor/settings'
-      fullPath: '/sponsor/settings'
-      preLoaderRoute: typeof SponsorSettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sponsor/login': {
-      id: '/sponsor/login'
-      path: '/sponsor/login'
-      fullPath: '/sponsor/login'
-      preLoaderRoute: typeof SponsorLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sponsor/impersonate': {
-      id: '/sponsor/impersonate'
-      path: '/sponsor/impersonate'
-      fullPath: '/sponsor/impersonate'
-      preLoaderRoute: typeof SponsorImpersonateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sponsor/guide': {
-      id: '/sponsor/guide'
-      path: '/sponsor/guide'
-      fullPath: '/sponsor/guide'
-      preLoaderRoute: typeof SponsorGuideRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sponsor/auctions': {
-      id: '/sponsor/auctions'
-      path: '/sponsor/auctions'
-      fullPath: '/sponsor/auctions'
-      preLoaderRoute: typeof SponsorAuctionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sponsor/404': {
-      id: '/sponsor/404'
-      path: '/sponsor/404'
-      fullPath: '/sponsor/404'
-      preLoaderRoute: typeof Sponsor404RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/$id': {
@@ -500,13 +319,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompetitionsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sponsor/auctions/$auctionId': {
-      id: '/sponsor/auctions/$auctionId'
-      path: '/$auctionId'
-      fullPath: '/sponsor/auctions/$auctionId'
-      preLoaderRoute: typeof SponsorAuctionsAuctionIdRouteImport
-      parentRoute: typeof SponsorAuctionsRoute
-    }
     '/teams/$teamId/tasks/': {
       id: '/teams/$teamId/tasks/'
       path: '/teams/$teamId/tasks'
@@ -521,34 +333,8 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamsTeamIdProjectsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/plugins/sponsorship_/auctions/new': {
-      id: '/plugins/sponsorship_/auctions/new'
-      path: '/plugins/sponsorship/auctions/new'
-      fullPath: '/plugins/sponsorship/auctions/new'
-      preLoaderRoute: typeof PluginsSponsorshipAuctionsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/plugins/sponsorship_/auctions/$auctionId/edit': {
-      id: '/plugins/sponsorship_/auctions/$auctionId/edit'
-      path: '/plugins/sponsorship/auctions/$auctionId/edit'
-      fullPath: '/plugins/sponsorship/auctions/$auctionId/edit'
-      preLoaderRoute: typeof PluginsSponsorshipAuctionsAuctionIdEditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
-
-interface SponsorAuctionsRouteChildren {
-  SponsorAuctionsAuctionIdRoute: typeof SponsorAuctionsAuctionIdRoute
-}
-
-const SponsorAuctionsRouteChildren: SponsorAuctionsRouteChildren = {
-  SponsorAuctionsAuctionIdRoute: SponsorAuctionsAuctionIdRoute,
-}
-
-const SponsorAuctionsRouteWithChildren = SponsorAuctionsRoute._addFileChildren(
-  SponsorAuctionsRouteChildren,
-)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -559,23 +345,13 @@ const rootRouteChildren: RootRouteChildren = {
   PluginsSponsorshipRoute: PluginsSponsorshipRoute,
   PluginsWca2faRoute: PluginsWca2faRoute,
   ProjectsIdRoute: ProjectsIdRoute,
-  Sponsor404Route: Sponsor404Route,
-  SponsorAuctionsRoute: SponsorAuctionsRouteWithChildren,
-  SponsorGuideRoute: SponsorGuideRoute,
-  SponsorImpersonateRoute: SponsorImpersonateRoute,
-  SponsorLoginRoute: SponsorLoginRoute,
-  SponsorSettingsRoute: SponsorSettingsRoute,
   TasksIdRoute: TasksIdRoute,
   AdminIndexRoute: AdminIndexRoute,
   CompetitionsIndexRoute: CompetitionsIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
-  SponsorIndexRoute: SponsorIndexRoute,
   TasksIndexRoute: TasksIndexRoute,
-  PluginsSponsorshipAuctionsNewRoute: PluginsSponsorshipAuctionsNewRoute,
   TeamsTeamIdProjectsIndexRoute: TeamsTeamIdProjectsIndexRoute,
   TeamsTeamIdTasksIndexRoute: TeamsTeamIdTasksIndexRoute,
-  PluginsSponsorshipAuctionsAuctionIdEditRoute:
-    PluginsSponsorshipAuctionsAuctionIdEditRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

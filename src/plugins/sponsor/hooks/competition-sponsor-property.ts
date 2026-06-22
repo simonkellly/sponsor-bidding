@@ -2,18 +2,18 @@ import { useMutation, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
 import { parseCompetitionId } from "@/lib/convex-ids"
-import type { CompetitionSponsorPropertyStatus } from "@/convex/plugins/sponsor/lib/competitionSponsorStatus"
+import type { CompetitionSponsorPropertyStatus } from "@si/sponsorship/react/sponsorship-ui"
 
 export interface CompetitionSponsorOverride {
   status: CompetitionSponsorPropertyStatus
-  manualSponsorId: Id<"sponsors"> | null
+  manualSponsorId: string | null
 }
 
 export function useCompetitionSponsorProperty(
   competitionId: Id<"competitions"> | null
 ) {
   const property = useQuery(
-    api.plugins.sponsor.admin.propertyStatus.getForCompetition,
+    api.sponsorship.propertyStatus.getForCompetition,
     competitionId !== null ? { competitionId } : "skip"
   )
   return {
@@ -36,7 +36,7 @@ export function useCompetitionSponsorPropertyRow(competitionId: string) {
 
 export function useCompetitionSponsorOverride() {
   const setManualOverride = useMutation(
-    api.plugins.sponsor.admin.propertyStatus.setManualOverride
+    api.sponsorship.propertyStatus.setManualOverride
   )
 
   return {

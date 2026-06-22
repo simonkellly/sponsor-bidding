@@ -19,13 +19,12 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+} from "@si/ui/card"
+import { Button } from "@si/ui/button"
 import { useAuthActions } from "@convex-dev/auth/react"
 import { Layout } from "@/components/layout/layout"
 import { AbilityProvider } from "@/features/auth"
 import { getPageTitle } from "@/lib/page-title"
-import { isSponsorSite } from "@/lib/sponsor-site"
 
 const HQ_PUBLIC_AUTH_PATHS = new Set([
   "/impersonate/user",
@@ -103,10 +102,6 @@ function RootLayout() {
   }, [pathname])
 
   if (HQ_PUBLIC_AUTH_PATHS.has(normalizedPath)) {
-    return <Outlet />
-  }
-
-  if (isSponsorSite() || normalizedPath.startsWith("/sponsor")) {
     return <Outlet />
   }
 

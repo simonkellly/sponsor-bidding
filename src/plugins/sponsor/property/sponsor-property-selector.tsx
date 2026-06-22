@@ -1,14 +1,13 @@
 import { GavelIcon } from "lucide-react"
 import { useState } from "react"
-import type { Id } from "@/convex/_generated/dataModel"
 import * as DataSelector from "@/components/data-selectors/data-selector"
 import { useSingleDataSelector } from "@/components/data-selectors/data-selector-model"
 import * as SelectorFace from "@/components/data-selectors/selector-face"
 import type { CompetitionSponsorOverride } from "@/plugins/sponsor/hooks/competition-sponsor-property"
-import type { CompetitionSponsorPropertyStatus } from "@/convex/plugins/sponsor/lib/competitionSponsorStatus"
+import type { CompetitionSponsorPropertyStatus } from "@si/sponsorship/react/sponsorship-ui"
 
 export interface SponsorListItem {
-  id: Id<"sponsors">
+  id: string
   name: string
   active: boolean
 }
@@ -23,7 +22,7 @@ interface ManualNoSponsorOption {
 
 type SponsorSelectorOption = SponsorListItem | ManualNoSponsorOption
 
-type SponsorSelectorValue = Id<"sponsors"> | typeof MANUAL_NO_SPONSOR
+type SponsorSelectorValue = string
 
 const manualNoSponsorOption: ManualNoSponsorOption = {
   id: MANUAL_NO_SPONSOR,
@@ -54,7 +53,7 @@ export function SponsorPropertyValueFace({
 function selectorValueForProperty(input: {
   isManualOverride: boolean
   status: CompetitionSponsorPropertyStatus
-  winnerSponsorId: Id<"sponsors"> | undefined
+  winnerSponsorId: string | undefined
 }): SponsorSelectorValue | null {
   if (input.isManualOverride && input.status === "none") {
     return MANUAL_NO_SPONSOR
@@ -79,7 +78,7 @@ export function SponsorPropertySelector({
   ) => void | Promise<void>
   sponsors: SponsorListItem[]
   status: CompetitionSponsorPropertyStatus
-  winnerSponsorId: Id<"sponsors"> | undefined
+  winnerSponsorId: string | undefined
 }) {
   const [open, setOpen] = useState(false)
 

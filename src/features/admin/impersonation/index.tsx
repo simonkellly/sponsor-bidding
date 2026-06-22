@@ -5,14 +5,14 @@ import { useMemo, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { api } from "@/convex/_generated/api"
 import { ObjectAvatar } from "@/components/object-avatar"
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@si/ui/card"
 import {
   Combobox,
   ComboboxCollection,
@@ -22,12 +22,12 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox"
-import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { Spinner } from "@/components/ui/spinner"
+import { Field, FieldLabel } from "@si/ui/field"
+import { Input } from "@si/ui/input"
+import { Spinner } from "@si/ui/spinner"
 import { Page } from "@/components/layout/page"
 import { type AdminUser, userDisplayName } from "@/features/admin/users/utils"
-import { formatDateTime } from "@/lib/format/irish-dates"
+import { formatDateTime } from "@si/ui/date-format"
 
 type ImpersonationLink = FunctionReturnType<
   typeof api.impersonation.mutations.createUserLink
@@ -190,7 +190,9 @@ export function AdminImpersonationPage() {
       (sponsorContacts ?? [])
         .filter(
           (contact) =>
-            contact.active && contact.portalAccess && contact.hasAuthAccount
+            contact.active &&
+            contact.portalAccess &&
+            contact.authUserId !== undefined
         )
         .sort((left, right) => {
           if (left.isPrimary !== right.isPrimary) return left.isPrimary ? -1 : 1

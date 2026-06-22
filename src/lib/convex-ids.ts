@@ -27,5 +27,10 @@ export const requireTeamId = requirer("teams")
 export const parseProjectId = parser<"projects">()
 export const requireProjectId = requirer("projects")
 
-export const parseSponsorshipAuctionId = parser<"sponsorshipAuctions">()
-export const requireSponsorshipAuctionId = requirer("sponsorshipAuctions")
+export const parseSponsorshipAuctionId = (value: string): string | null =>
+  value.length > 0 ? value : null
+
+export const requireSponsorshipAuctionId = (value: string): string => {
+  if (value.length > 0) return value
+  throw new Error("sponsorship auction ID required")
+}

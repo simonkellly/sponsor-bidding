@@ -7,8 +7,6 @@ import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { ConvexReactClient } from "convex/react"
 import { ConvexAuthProvider } from "@convex-dev/auth/react"
-import { isSponsorSite } from "@/lib/sponsor-site"
-import { createSponsorSiteRewrite } from "@/lib/sponsor-site-rewrite"
 import { ORGANISER_INVITE_PATH } from "@/convex/competitions/invites/validators"
 import {
   parseOAuthFriendlySearch,
@@ -23,7 +21,6 @@ const router = createRouter({
   scrollRestoration: true,
   parseSearch: parseOAuthFriendlySearch,
   stringifySearch: stringifyOAuthFriendlySearch,
-  ...(isSponsorSite() ? { rewrite: createSponsorSiteRewrite() } : {}),
 })
 
 declare module "@tanstack/react-router" {
