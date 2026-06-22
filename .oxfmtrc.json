@@ -7,7 +7,7 @@
   "trailingComma": "es5",
   "printWidth": 80,
   "sortTailwindcss": {
-    "stylesheet": "src/index.css",
+    "stylesheet": "packages/ui/src/theme.css",
     "functions": ["cn", "cva"]
   },
   "sortPackageJson": false,
@@ -23,8 +23,11 @@
     ".agents/",
     "openapi/",
     "convex/**/_generated",
+    "apps/**/convex/**/_generated",
+    "packages/**/_generated",
     "convex/plugins/**/openapiClient",
     "src/components/ui",
+    "packages/ui/src",
     "src/routeTree.gen.ts"
   ]
 }

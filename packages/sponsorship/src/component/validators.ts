@@ -1,6 +1,6 @@
-import { v, type Infer } from "convex/values"
+import { v } from "convex/values"
 
-export const sponsorshipAuctionFramework = v.union(
+export const auctionFramework = v.union(
   v.literal("first_sealed"),
   v.literal("vickrey"),
   v.literal("ebay_proxy")
@@ -13,58 +13,80 @@ export const auctionState = v.union(
   v.literal("closed")
 )
 
-export const SPONSORSHIP_EMAIL_TYPES = [
-  "invite",
-  "auction_scheduled",
-  "auction_started",
-  "auction_active_reminder",
-  "auction_ebay_outbid",
-  "auction_closed_winner",
-  "auction_closed_outbid",
-  "auction_closed_none",
-  "internal_invoice",
-] as const
-
-export const sponsorshipEmailType = v.union(
-  ...SPONSORSHIP_EMAIL_TYPES.map((type) => v.literal(type))
+export const competitionSummarySource = v.union(
+  v.literal("host"),
+  v.literal("wca"),
+  v.literal("manual")
 )
 
-export type SponsorshipEmailType = Infer<typeof sponsorshipEmailType>
+export const competitionSummary = v.object({
+  name: v.string(),
+  address: v.string(),
+  startDate: v.string(),
+  endDate: v.string(),
+  competitorLimit: v.optional(v.number()),
+  eventIds: v.array(v.string()),
+  latitude: v.optional(v.number()),
+  longitude: v.optional(v.number()),
+})
 
-export const SPONSORSHIP_AUCTION_EMAIL_TYPES = [
-  "auction_scheduled",
-  "auction_started",
-  "auction_active_reminder",
-  "auction_ebay_outbid",
-  "auction_closed_winner",
-  "auction_closed_outbid",
-  "auction_closed_none",
-  "internal_invoice",
-] as const satisfies readonly SponsorshipEmailType[]
+export const competitionSnapshot = v.object({
+  summary: competitionSummary,
+  source: competitionSummarySource,
+  fetchedAt: v.number(),
+})
 
-export type SponsorshipAuctionEmailType =
-  (typeof SPONSORSHIP_AUCTION_EMAIL_TYPES)[number]
+export const incrementBracket = v.object({
+  minCents: v.number(),
+  maxCents: v.union(v.number(), v.null()),
+  incrementCents: v.number(),
+})
 
-export const SPONSORSHIP_LIFECYCLE_EMAIL_TYPES = [
-  "auction_scheduled",
-  "auction_active_reminder",
-  "auction_ebay_outbid",
-] as const satisfies readonly SponsorshipEmailType[]
+// Canonical auction argument field records. This leaf module is the single
+// source for both the host-facing admin contract (`api/admin-args`) and the
+// component mutations, so the runtime validators cannot drift across layers.
+// Component mutations spread these and add only component-only fields (e.g.
+// `actorKey`, and the host-resolved `competitionSnapshot` on update).
+export const createAuctionFields = {
+  competitionKey: v.string(),
+  framework: auctionFramework,
+  currency: v.string(),
+  proxyIncrementBrackets: v.array(incrementBracket),
+  startsAt: v.number(),
+  endsAt: v.number(),
+  antiSnipingWindowMs: v.number(),
+  antiSnipingExtendMs: v.number(),
+  startPriceCents: v.number(),
+  competitionSnapshot,
+  invitedSponsorIds: v.array(v.string()),
+}
 
-export type SponsorshipLifecycleEmailType =
-  (typeof SPONSORSHIP_LIFECYCLE_EMAIL_TYPES)[number]
+export const updateAuctionFields = {
+  auctionId: v.string(),
+  framework: v.optional(auctionFramework),
+  currency: v.optional(v.string()),
+  proxyIncrementBrackets: v.optional(v.array(incrementBracket)),
+  startsAt: v.optional(v.number()),
+  endsAt: v.optional(v.number()),
+  antiSnipingWindowMs: v.optional(v.number()),
+  antiSnipingExtendMs: v.optional(v.number()),
+  startPriceCents: v.optional(v.number()),
+  invitedSponsorIds: v.optional(v.array(v.string())),
+}
 
-export const SPONSORSHIP_OUTCOME_EMAIL_TYPES = [
-  "auction_started",
-  "auction_closed_winner",
-  "auction_closed_outbid",
-  "auction_closed_none",
-] as const satisfies readonly SponsorshipEmailType[]
+export const emailType = v.union(
+  v.literal("invite"),
+  v.literal("auction_scheduled"),
+  v.literal("auction_started"),
+  v.literal("auction_active_reminder"),
+  v.literal("auction_ebay_outbid"),
+  v.literal("auction_closed_winner"),
+  v.literal("auction_closed_outbid"),
+  v.literal("auction_closed_none"),
+  v.literal("internal_invoice")
+)
 
-export type SponsorshipOutcomeEmailType =
-  (typeof SPONSORSHIP_OUTCOME_EMAIL_TYPES)[number]
-
-export const sponsorshipEmailContext = v.object({
+export const emailContext = v.object({
   competitionName: v.optional(v.string()),
   portalUrl: v.optional(v.string()),
   adminUrl: v.optional(v.string()),
@@ -73,126 +95,103 @@ export const sponsorshipEmailContext = v.object({
   startsAt: v.optional(v.number()),
   endsAt: v.optional(v.number()),
   frameworkDescription: v.optional(v.string()),
-  framework: v.optional(sponsorshipAuctionFramework),
+  framework: v.optional(auctionFramework),
   frameworkGuideUrl: v.optional(v.string()),
   startPriceCents: v.optional(v.number()),
   currency: v.optional(v.string()),
   sponsorHasBid: v.optional(v.boolean()),
+  antiSnipingEnabled: v.optional(v.boolean()),
 })
 
-export type SponsorshipEmailContext = Infer<typeof sponsorshipEmailContext>
-
-export const sponsorshipEmailRecipient = v.object({
-  sponsorId: v.optional(v.id("sponsors")),
-  email: v.string(),
-  name: v.optional(v.string()),
-  cc: v.optional(v.array(v.string())),
-  dedupKey: v.optional(v.string()),
-})
-
-export type SponsorshipEmailRecipient = Infer<typeof sponsorshipEmailRecipient>
-
-export const scheduleSponsorshipEmailBatchArgs = v.object({
-  auctionId: v.optional(v.id("sponsorshipAuctions")),
-  emailType: sponsorshipEmailType,
-  subject: v.string(),
-  message: v.string(),
-  recipients: v.array(sponsorshipEmailRecipient),
-  context: v.optional(sponsorshipEmailContext),
-})
-
-export type ScheduleSponsorshipEmailBatchArgs = Infer<
-  typeof scheduleSponsorshipEmailBatchArgs
->
-
-export const SPONSOR_PORTAL_OTP_PURPOSES = [
-  "sign in",
-  "verify your email",
-  "change your email",
-] as const
-
-export const sponsorPortalOtpPurpose = v.union(
-  ...SPONSOR_PORTAL_OTP_PURPOSES.map((purpose) => v.literal(purpose))
-)
-
-export type SponsorPortalOtpPurpose = Infer<typeof sponsorPortalOtpPurpose>
-
-export const SPONSOR_OTP_AUTH_TYPES = [
-  "sign-in",
-  "forget-password",
-  "email-verification",
-  "change-email",
-] as const
-
-export type SponsorOtpAuthType = (typeof SPONSOR_OTP_AUTH_TYPES)[number]
-
-export const sponsorPortalOtpEmailProps = v.object({
-  otp: v.string(),
-  purposeLabel: sponsorPortalOtpPurpose,
-  expiresInMinutes: v.number(),
-  portalUrl: v.string(),
-})
-
-export type SponsorPortalOtpEmailProps = Infer<
-  typeof sponsorPortalOtpEmailProps
->
-
-export const sponsorshipBidIntentMode = v.union(
-  v.literal("manual"),
-  v.literal("proxy")
-)
-
-export const competitionSponsorPropertyStatus = v.union(
+export const sponsorPropertyStatus = v.union(
   v.literal("not_offered"),
   v.literal("bidding"),
   v.literal("none"),
   v.literal("sponsor")
 )
 
-export const sponsorForUI = v.object({
-  id: v.id("sponsors"),
+// --- Admin contract views ---------------------------------------------------
+// Single source of truth for the admin API response shapes. The component
+// returns these, host wrappers re-declare them as their `returns:` validators,
+// and `api/admin.ts` derives its TypeScript types from them via `Infer`.
+
+export const sponsorAdminView = v.object({
+  id: v.string(),
   name: v.string(),
   email: v.string(),
   avatarUrl: v.optional(v.string()),
+  authUserId: v.optional(v.string()),
   active: v.boolean(),
-  hasAuthAccount: v.boolean(),
   lastAccessEmailSentAt: v.optional(v.number()),
+  updatedAt: v.number(),
 })
 
-export type SponsorForUI = Infer<typeof sponsorForUI>
-
-export const sponsorContactPermissions = v.object({
-  canBid: v.boolean(),
-  portalAccess: v.boolean(),
-  receivesCc: v.boolean(),
-})
-
-export const sponsorContactForUI = v.object({
-  id: v.id("sponsorContacts"),
-  sponsorId: v.id("sponsors"),
+export const contactAdminView = v.object({
+  id: v.string(),
+  sponsorId: v.string(),
   name: v.string(),
   email: v.string(),
+  authUserId: v.optional(v.string()),
   active: v.boolean(),
   isPrimary: v.boolean(),
   receivesCc: v.boolean(),
   portalAccess: v.boolean(),
   canBid: v.boolean(),
-  hasAuthAccount: v.boolean(),
   lastAccessEmailSentAt: v.optional(v.number()),
 })
 
-export type SponsorContactForUI = Infer<typeof sponsorContactForUI>
-
-export const sponsorPortalMe = v.object({
-  sponsor: sponsorForUI,
-  contact: v.optional(sponsorContactForUI),
-  permissions: sponsorContactPermissions,
+export const auctionAdminView = v.object({
+  id: v.string(),
+  competitionKey: v.string(),
+  competitionName: v.string(),
+  framework: auctionFramework,
+  state: auctionState,
+  currency: v.string(),
+  proxyIncrementBrackets: v.array(incrementBracket),
+  startsAt: v.number(),
+  endsAt: v.number(),
+  antiSnipingWindowMs: v.number(),
+  antiSnipingExtendMs: v.number(),
+  startPriceCents: v.number(),
+  currentPriceCents: v.optional(v.number()),
+  currentLeaderSponsorId: v.optional(v.string()),
+  settlementAmountCents: v.optional(v.number()),
+  winnerSponsorId: v.optional(v.string()),
+  invitedSponsorIds: v.array(v.string()),
+  competitionSnapshot,
+  updatedAt: v.number(),
 })
 
-export const competitionSponsorOverrideFields = {
-  competitionId: v.id("competitions"),
-  manualSponsorPropertyStatus: v.optional(competitionSponsorPropertyStatus),
-  manualSponsorId: v.optional(v.id("sponsors")),
-  updatedById: v.id("users"),
-  updatedAt: v.number(),
-}
+export const sponsorOutcomeView = v.object({
+  sponsorId: v.string(),
+  isInvited: v.boolean(),
+  isWinner: v.boolean(),
+  totalBidCount: v.number(),
+  validBidCount: v.number(),
+  latestValidBidCents: v.optional(v.number()),
+  latestValidBidAt: v.optional(v.number()),
+  latestValidBidMode: v.optional(
+    v.union(v.literal("manual"), v.literal("proxy"))
+  ),
+})
+
+export const auctionDetailAdminView = v.object({
+  auction: auctionAdminView,
+  intentCount: v.number(),
+  eventCount: v.number(),
+  sponsorOutcomes: v.array(sponsorOutcomeView),
+})
+
+export const competitionSponsorshipStatusView = v.object({
+  competitionKey: v.string(),
+  status: sponsorPropertyStatus,
+  sponsorId: v.optional(v.string()),
+  sponsorName: v.optional(v.string()),
+  settlementAmountCents: v.optional(v.number()),
+  source: v.union(v.literal("auction"), v.literal("manual"), v.literal("none")),
+})
+
+export const auctionCloseResultView = v.object({
+  winnerSponsorId: v.optional(v.string()),
+  settlementAmountCents: v.optional(v.number()),
+})

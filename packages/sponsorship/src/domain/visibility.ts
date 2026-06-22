@@ -1,14 +1,16 @@
-import type { Doc } from "@/convex/_generated/dataModel"
-import { isSealedAuctionFramework } from "@/convex/plugins/sponsor/lib/types"
+import {
+  isSealedAuctionFramework,
+  type SponsorshipAuctionFramework,
+} from "./auction-framework"
 
-type AuctionVisibilityInput = Pick<
-  Doc<"sponsorshipAuctions">,
-  "state" | "framework"
->
+export type AuctionState = "draft" | "scheduled" | "active" | "closed"
 
-export function isSponsorVisibleAuctionState(
-  state: Doc<"sponsorshipAuctions">["state"]
-): boolean {
+interface AuctionVisibilityInput {
+  state: AuctionState
+  framework: SponsorshipAuctionFramework
+}
+
+export function isSponsorVisibleAuctionState(state: AuctionState): boolean {
   return state === "scheduled" || state === "active" || state === "closed"
 }
 

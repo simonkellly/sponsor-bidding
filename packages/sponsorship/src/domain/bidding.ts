@@ -40,7 +40,7 @@ interface SealedResolutionOptions {
   reservePriceCents?: number
 }
 
-interface IncrementBracket {
+export interface IncrementBracket {
   minCents: number
   maxCents: number | null
   incrementCents: number
@@ -71,8 +71,11 @@ export const EBAY_DE_EUR_INCREMENT_BRACKETS: IncrementBracket[] = [
   { minCents: 500000, maxCents: null, incrementCents: 10000 },
 ]
 
-export function incrementForEbayDeEur(amountCents: number): number {
-  for (const bracket of EBAY_DE_EUR_INCREMENT_BRACKETS) {
+export function incrementForAmount(
+  amountCents: number,
+  brackets: readonly IncrementBracket[]
+): number {
+  for (const bracket of brackets) {
     const withinLower = amountCents >= bracket.minCents
     const withinUpper =
       bracket.maxCents === null || amountCents <= bracket.maxCents
@@ -80,15 +83,20 @@ export function incrementForEbayDeEur(amountCents: number): number {
       return bracket.incrementCents
     }
   }
-  return 20
+  return brackets[0]?.incrementCents ?? 1
+}
+
+export function incrementForEbayDeEur(amountCents: number): number {
+  return incrementForAmount(amountCents, EBAY_DE_EUR_INCREMENT_BRACKETS)
 }
 
 export function minNextBidCents(
   currentPriceCents: number | null,
-  startPriceCents: number
+  startPriceCents: number,
+  brackets: readonly IncrementBracket[] = EBAY_DE_EUR_INCREMENT_BRACKETS
 ): number {
   if (currentPriceCents === null) return startPriceCents
-  return currentPriceCents + incrementForEbayDeEur(currentPriceCents)
+  return currentPriceCents + incrementForAmount(currentPriceCents, brackets)
 }
 
 function sortProxyContenders<TSponsorId extends string>(
@@ -112,7 +120,8 @@ function sortProxyContenders<TSponsorId extends string>(
 
 export function resolveProxyState<TSponsorId extends string>(
   contenders: ProxyContender<TSponsorId>[],
-  startPriceCents: number
+  startPriceCents: number,
+  brackets: readonly IncrementBracket[] = EBAY_DE_EUR_INCREMENT_BRACKETS
 ): ProxyState<TSponsorId> | null {
   const ordered = sortProxyContenders(contenders)
   if (ordered.length === 0) return null
@@ -131,7 +140,8 @@ export function resolveProxyState<TSponsorId extends string>(
   }
 
   const runnerUpNext =
-    runnerUp.maxAmountCents + incrementForEbayDeEur(runnerUp.maxAmountCents)
+    runnerUp.maxAmountCents +
+    incrementForAmount(runnerUp.maxAmountCents, brackets)
   return {
     currentPriceCents: Math.max(
       startPriceCents,

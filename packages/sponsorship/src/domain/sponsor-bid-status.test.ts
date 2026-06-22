@@ -1,30 +1,24 @@
 import { describe, expect, test } from "vitest"
-import type { Doc, Id } from "@/convex/_generated/dataModel"
+import type { SponsorshipAuctionFramework } from "./auction-framework"
+import type { AuctionState } from "./visibility"
 import {
   resolveSponsorBidStatus,
   shouldSkipAuctionActiveReminder,
-} from "./sponsorBidStatus"
+} from "./sponsor-bid-status"
 
-const sponsorId = "sponsor1" as Id<"sponsors">
+const sponsorId = "sponsor1"
 
-function auction(
-  overrides: Partial<Doc<"sponsorshipAuctions">> = {}
-): Doc<"sponsorshipAuctions"> {
+interface TestAuction {
+  framework: SponsorshipAuctionFramework
+  state: AuctionState
+  currentLeaderSponsorId?: string
+  winnerSponsorId?: string
+}
+
+function auction(overrides: Partial<TestAuction> = {}): TestAuction {
   return {
-    _id: "auction1" as Id<"sponsorshipAuctions">,
-    _creationTime: 0,
-    competitionId: "comp1" as Id<"competitions">,
     framework: "ebay_proxy",
     state: "active",
-    currency: "EUR",
-    startsAt: 0,
-    endsAt: 1,
-    antiSnipingWindowMs: 60_000,
-    antiSnipingExtendMs: 60_000,
-    startPriceCents: 1000,
-    createdById: "user1" as Id<"users">,
-    updatedById: "user1" as Id<"users">,
-    updatedAt: 0,
     ...overrides,
   }
 }
@@ -46,7 +40,7 @@ describe("resolveSponsorBidStatus", () => {
     expect(
       resolveSponsorBidStatus({
         auction: auction({
-          currentLeaderSponsorId: "other" as Id<"sponsors">,
+          currentLeaderSponsorId: "other",
         }),
         sponsorId,
         hasSponsorValidBid: true,
@@ -58,7 +52,7 @@ describe("resolveSponsorBidStatus", () => {
     expect(
       resolveSponsorBidStatus({
         auction: auction({
-          currentLeaderSponsorId: "other" as Id<"sponsors">,
+          currentLeaderSponsorId: "other",
         }),
         sponsorId,
         hasSponsorValidBid: false,
@@ -82,7 +76,7 @@ describe("resolveSponsorBidStatus", () => {
       resolveSponsorBidStatus({
         auction: auction({
           state: "closed",
-          winnerSponsorId: "other" as Id<"sponsors">,
+          winnerSponsorId: "other",
         }),
         sponsorId,
         hasSponsorValidBid: true,
@@ -160,7 +154,7 @@ describe("shouldSkipAuctionActiveReminder", () => {
     expect(
       shouldSkipAuctionActiveReminder({
         auction: auction({
-          currentLeaderSponsorId: "other" as Id<"sponsors">,
+          currentLeaderSponsorId: "other",
         }),
         sponsorId,
         hasSponsorValidBid: true,

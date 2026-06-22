@@ -1,25 +1,29 @@
 import { formatDistanceToNow } from "date-fns"
-import type { Doc } from "@/convex/_generated/dataModel"
 import {
   SPONSORSHIP_AUCTION_FRAMEWORKS,
   isSealedAuctionFramework,
   type SponsorshipAuctionFramework,
-} from "@/convex/plugins/sponsor/lib/types"
-import type { CompetitionSponsorPropertyStatus } from "@/convex/plugins/sponsor/lib/competitionSponsorStatus"
-import type { SponsorBidStatus } from "@/convex/plugins/sponsor/lib/sponsorBidStatus"
-import type { SponsorshipLifecycle } from "@/convex/plugins/sponsor/lib/sponsorshipLifecycle"
+} from "../domain/auction-framework"
+import type { SponsorshipLifecycle } from "../domain/competition-lifecycle"
+import type { SponsorBidStatus } from "../domain/sponsor-bid-status"
+import type { AuctionState } from "../domain/visibility"
 
 export const SPONSORSHIP_BIDDING_HELP_TITLE = "How this auction works"
 export const SPONSOR_GUIDE_PAGE_TITLE = "Sponsor Management System"
 
-export type AuctionPriceFields = Pick<
-  Doc<"sponsorshipAuctions">,
-  | "framework"
-  | "state"
-  | "startPriceCents"
-  | "currentPriceCents"
-  | "settlementAmountCents"
->
+export type CompetitionSponsorPropertyStatus =
+  | "not_offered"
+  | "bidding"
+  | "none"
+  | "sponsor"
+
+export interface AuctionPriceFields {
+  framework: SponsorshipAuctionFramework
+  state: AuctionState
+  startPriceCents: number
+  currentPriceCents?: number
+  settlementAmountCents?: number
+}
 
 export function isSponsorshipFramework(
   value: string
@@ -120,9 +124,7 @@ export function proxyMaxBidCopy(
   }
 }
 
-export function sponsorshipStateLabel(
-  state: Doc<"sponsorshipAuctions">["state"]
-): string {
+export function sponsorshipStateLabel(state: AuctionState): string {
   switch (state) {
     case "draft":
       return "Draft"
@@ -136,7 +138,7 @@ export function sponsorshipStateLabel(
 }
 
 export function sponsorshipStateBadgeVariant(
-  state: Doc<"sponsorshipAuctions">["state"]
+  state: AuctionState
 ): "default" | "secondary" | "outline" {
   switch (state) {
     case "active":
@@ -175,8 +177,11 @@ export function sponsorshipLifecycleStatusText(
   return `Starts ${formatDistanceToNow(new Date(startMillis), { addSuffix: true })}`
 }
 
-export function formatEuroFromCents(cents: number): string {
-  return `EUR ${(cents / 100).toFixed(2)}`
+export function formatMoney(cents: number, currency: string): string {
+  return new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency,
+  }).format(cents / 100)
 }
 
 export function competitionPropertyStatusLabel(
@@ -239,7 +244,7 @@ export function parseDatetimeLocalInput(value: string): number | null {
   return Number.isFinite(millis) ? millis : null
 }
 
-export function centsToEuroInput(cents: number | undefined): string {
+export function centsToMoneyInput(cents: number | undefined): string {
   if (cents === undefined) return ""
   return (cents / 100).toFixed(2)
 }

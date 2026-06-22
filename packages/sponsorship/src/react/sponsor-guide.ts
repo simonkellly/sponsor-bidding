@@ -15,7 +15,7 @@ export const SPONSOR_AUCTIONS_OVERVIEW = {
   detail:
     "Each auction will have a start/end time, along with information for the type of auction it is. Some details about the competition should also be visible where the competition is not already announced.",
   formatsIntro:
-    "Auctions will be set to one of three different formats. The auction page will say which format is being used, and this will be decided on a per-comp basis by Speedcubing Ireland. We have tried to use standard auction terminology in case you wanted to do further research about the format. The formats are:",
+    "Auctions use one of three formats. The auction page identifies the format selected by the organiser. Standard auction terminology is used so sponsors can research each format further. The formats are:",
   formatItems: [
     "Sealed Bid (similar to our old system)",
     "Vickrey Auction (winner pays the value of the highest losing bid)",
@@ -121,7 +121,7 @@ export const SPONSOR_BIDDING_NOTICE = {
   title: "Bidding notice",
   paragraphs: [
     "Please note that all bids placed through the system are non-revokable except where allowed by the software. Failure to pay a winning bid will result in action such as exclusion from future sponsorship.",
-    "If there are any technical errors or if you need any assistance, please inform Speedcubing Ireland's sponsorship team immediately.",
+    "If there are any technical errors or you need assistance, contact the organiser's sponsorship team immediately.",
     "We are happy to answer any questions or help out if you run into any issues. You will also be able to access information relating to the auction formats and our sponsorship policy via the sponsor portal.",
   ],
 } as const

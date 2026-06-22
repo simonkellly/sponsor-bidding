@@ -1,16 +1,16 @@
-import { defineTable } from "convex/server"
+import { defineSchema, defineTable } from "convex/server"
 import { v } from "convex/values"
-import { competitionSnapshot } from "@/convex/plugins/sponsor/lib/competitionSnapshot"
 import {
+  auctionFramework,
   auctionState,
-  competitionSponsorOverrideFields,
-  sponsorshipAuctionFramework,
-  sponsorshipBidIntentMode,
-  sponsorshipEmailContext,
-  sponsorshipEmailType,
-} from "@/convex/plugins/sponsor/lib/validators"
+  competitionSnapshot,
+  emailContext,
+  emailType,
+  incrementBracket,
+  sponsorPropertyStatus,
+} from "./validators"
 
-export const sponsorTables = {
+export default defineSchema({
   sponsors: defineTable({
     name: v.string(),
     email: v.string(),
@@ -19,19 +19,40 @@ export const sponsorTables = {
     authUserId: v.optional(v.string()),
     lastAccessEmailSentAt: v.optional(v.number()),
     active: v.boolean(),
-    createdById: v.id("users"),
-    updatedById: v.id("users"),
+    createdByKey: v.string(),
+    updatedByKey: v.string(),
     updatedAt: v.number(),
   })
     .index("by_email_normalized", ["emailNormalized"])
     .index("by_auth_user_id", ["authUserId"])
     .index("by_name", ["name"]),
 
-  sponsorshipAuctions: defineTable({
-    competitionId: v.id("competitions"),
-    framework: sponsorshipAuctionFramework,
+  sponsorContacts: defineTable({
+    sponsorId: v.id("sponsors"),
+    name: v.string(),
+    email: v.string(),
+    emailNormalized: v.string(),
+    authUserId: v.optional(v.string()),
+    active: v.boolean(),
+    isPrimary: v.boolean(),
+    receivesCc: v.boolean(),
+    portalAccess: v.boolean(),
+    canBid: v.boolean(),
+    lastAccessEmailSentAt: v.optional(v.number()),
+    createdByKey: v.string(),
+    updatedByKey: v.string(),
+    updatedAt: v.number(),
+  })
+    .index("by_sponsor_id", ["sponsorId"])
+    .index("by_email_normalized", ["emailNormalized"])
+    .index("by_auth_user_id", ["authUserId"]),
+
+  auctions: defineTable({
+    competitionKey: v.string(),
+    framework: auctionFramework,
     state: auctionState,
     currency: v.string(),
+    proxyIncrementBrackets: v.array(incrementBracket),
     startsAt: v.number(),
     endsAt: v.number(),
     activationScheduledFunctionId: v.optional(v.id("_scheduled_functions")),
@@ -43,62 +64,68 @@ export const sponsorTables = {
     currentLeaderSponsorId: v.optional(v.id("sponsors")),
     currentLeaderMaxCents: v.optional(v.number()),
     winnerSponsorId: v.optional(v.id("sponsors")),
-    winningBidId: v.optional(v.id("sponsorshipBidIntents")),
+    winningBidId: v.optional(v.id("bidIntents")),
     settlementAmountCents: v.optional(v.number()),
-    competitionSnapshot: v.optional(competitionSnapshot),
+    competitionSnapshot,
     readinessSnapshotJson: v.optional(v.string()),
-    createdById: v.id("users"),
-    updatedById: v.id("users"),
+    createdByKey: v.string(),
+    updatedByKey: v.string(),
     updatedAt: v.number(),
   })
-    .index("by_currentLeaderSponsorId_and_state", [
+    .index("by_current_leader_sponsor_id_and_state", [
       "currentLeaderSponsorId",
       "state",
     ])
-    .index("by_competition", ["competitionId"])
-    .index("by_state_and_end", ["state", "endsAt"])
-    .index("by_state_and_start", ["state", "startsAt"])
-    .index("by_competition_and_state", ["competitionId", "state"]),
+    .index("by_competition_key", ["competitionKey"])
+    .index("by_state_and_ends_at", ["state", "endsAt"])
+    .index("by_state_and_starts_at", ["state", "startsAt"])
+    .index("by_competition_key_and_state", ["competitionKey", "state"])
+    .index("by_winner_sponsor_id_and_state_and_updated_at", [
+      "winnerSponsorId",
+      "state",
+      "updatedAt",
+    ]),
 
-  sponsorshipAuctionInvites: defineTable({
-    auctionId: v.id("sponsorshipAuctions"),
+  auctionInvites: defineTable({
+    auctionId: v.id("auctions"),
     sponsorId: v.id("sponsors"),
-    invitedById: v.id("users"),
+    invitedByKey: v.string(),
     invitedAt: v.number(),
     inviteSentAt: v.optional(v.number()),
   })
-    .index("by_auction", ["auctionId"])
-    .index("by_sponsor", ["sponsorId"])
-    .index("by_auction_and_sponsor", ["auctionId", "sponsorId"]),
+    .index("by_auction_id", ["auctionId"])
+    .index("by_sponsor_id", ["sponsorId"])
+    .index("by_auction_id_and_sponsor_id", ["auctionId", "sponsorId"]),
 
-  sponsorshipAuctionReminders: defineTable({
-    auctionId: v.id("sponsorshipAuctions"),
+  auctionReminders: defineTable({
+    auctionId: v.id("auctions"),
     sponsorId: v.id("sponsors"),
     scheduledFor: v.number(),
     sent: v.boolean(),
     sentAt: v.optional(v.number()),
     scheduledFunctionId: v.optional(v.id("_scheduled_functions")),
   })
-    .index("by_sent_and_scheduled", ["sent", "scheduledFor"])
-    .index("by_auction", ["auctionId"])
-    .index("by_auction_and_sponsor", ["auctionId", "sponsorId"]),
+    .index("by_sent_and_scheduled_for", ["sent", "scheduledFor"])
+    .index("by_auction_id", ["auctionId"])
+    .index("by_auction_id_and_sponsor_id", ["auctionId", "sponsorId"]),
 
-  sponsorshipAuctionOutbidNotices: defineTable({
-    auctionId: v.id("sponsorshipAuctions"),
+  auctionOutbidNotices: defineTable({
+    auctionId: v.id("auctions"),
     sponsorId: v.id("sponsors"),
     sentAt: v.number(),
-  }).index("by_auction_and_sponsor", ["auctionId", "sponsorId"]),
+  }).index("by_auction_id_and_sponsor_id", ["auctionId", "sponsorId"]),
 
-  sponsorshipEmailDispatches: defineTable({
+  emailDispatches: defineTable({
     dedupKey: v.string(),
-    emailType: sponsorshipEmailType,
-    recipientEmail: v.string(),
+    emailType,
+    audience: v.union(v.literal("sponsor"), v.literal("finance")),
+    recipientEmail: v.optional(v.string()),
     recipientName: v.optional(v.string()),
     cc: v.optional(v.array(v.string())),
     subject: v.string(),
     message: v.string(),
-    context: v.optional(sponsorshipEmailContext),
-    auctionId: v.optional(v.id("sponsorshipAuctions")),
+    context: v.optional(emailContext),
+    auctionId: v.optional(v.id("auctions")),
     sponsorId: v.optional(v.id("sponsors")),
     status: v.union(
       v.literal("pending"),
@@ -113,65 +140,73 @@ export const sponsorTables = {
     nextAttemptAt: v.optional(v.number()),
     lastAttemptAt: v.optional(v.number()),
     processingStartedAt: v.optional(v.number()),
+    processingToken: v.optional(v.string()),
     lastError: v.optional(v.string()),
     sentAt: v.optional(v.number()),
     failedAt: v.optional(v.number()),
   })
     .index("by_dedup_key", ["dedupKey"])
-    .index("by_status_and_created", ["status", "createdAt"])
-    .index("by_status_and_next_attempt", ["status", "nextAttemptAt"])
-    .index("by_status_and_processing_started", [
+    .index("by_status_and_created_at", ["status", "createdAt"])
+    .index("by_status_and_next_attempt_at", ["status", "nextAttemptAt"])
+    .index("by_status_and_processing_started_at", [
       "status",
       "processingStartedAt",
     ])
-    .index("by_auction", ["auctionId"]),
+    .index("by_auction_id", ["auctionId"]),
 
-  sponsorshipBidIntents: defineTable({
-    auctionId: v.id("sponsorshipAuctions"),
+  bidIntents: defineTable({
+    auctionId: v.id("auctions"),
     sponsorId: v.id("sponsors"),
-    mode: sponsorshipBidIntentMode,
+    mode: v.union(v.literal("manual"), v.literal("proxy")),
     amountCents: v.number(),
     maxAmountCents: v.optional(v.number()),
     isValid: v.boolean(),
     createdAt: v.number(),
   })
-    .index("by_auction", ["auctionId"])
-    .index("by_auction_and_sponsor", ["auctionId", "sponsorId"])
-    .index("by_auction_and_created_at", ["auctionId", "createdAt"])
-    .index("by_sponsor_and_is_valid", ["sponsorId", "isValid"]),
+    .index("by_auction_id", ["auctionId"])
+    .index("by_auction_id_and_sponsor_id", ["auctionId", "sponsorId"])
+    .index("by_auction_id_and_created_at", ["auctionId", "createdAt"])
+    .index("by_sponsor_id_and_is_valid", ["sponsorId", "isValid"]),
 
-  sponsorshipBidEvents: defineTable({
-    auctionId: v.id("sponsorshipAuctions"),
+  // Canonical per-(auction, sponsor) bid standing. Derived from the
+  // append-only `bidIntents` history and maintained transactionally on each
+  // bid so the money path resolves leader/price/settlement from a set bounded
+  // by sponsor count rather than replaying (and truncating) bid history.
+  auctionSponsorBids: defineTable({
+    auctionId: v.id("auctions"),
+    sponsorId: v.id("sponsors"),
+    latestIntentId: v.id("bidIntents"),
+    latestAmountCents: v.number(),
+    latestCreatedAt: v.number(),
+    latestCreationOrder: v.number(),
+    maxAmountCents: v.number(),
+    firstMaxSetAt: v.number(),
+    firstMaxSetOrder: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_auction_id", ["auctionId"])
+    .index("by_auction_id_and_sponsor_id", ["auctionId", "sponsorId"])
+    .index("by_sponsor_id", ["sponsorId"]),
+
+  bidEvents: defineTable({
+    auctionId: v.id("auctions"),
     sponsorId: v.optional(v.id("sponsors")),
     amountCents: v.number(),
     isAuto: v.boolean(),
-    intentId: v.optional(v.id("sponsorshipBidIntents")),
+    intentId: v.optional(v.id("bidIntents")),
     createdAt: v.number(),
   })
-    .index("by_auction", ["auctionId"])
-    .index("by_auction_and_created_at", ["auctionId", "createdAt"]),
+    .index("by_auction_id", ["auctionId"])
+    .index("by_auction_id_and_created_at", ["auctionId", "createdAt"]),
 
-  sponsorContacts: defineTable({
-    sponsorId: v.id("sponsors"),
-    name: v.string(),
-    email: v.string(),
-    emailNormalized: v.string(),
-    authUserId: v.optional(v.string()),
-    active: v.boolean(),
-    isPrimary: v.boolean(),
-    receivesCc: v.boolean(),
-    portalAccess: v.boolean(),
-    canBid: v.boolean(),
-    lastAccessEmailSentAt: v.optional(v.number()),
-    createdById: v.id("users"),
-    updatedById: v.id("users"),
+  competitionSponsorOverrides: defineTable({
+    competitionKey: v.string(),
+    competitionSnapshot: v.optional(competitionSnapshot),
+    manualSponsorPropertyStatus: v.optional(sponsorPropertyStatus),
+    manualSponsorId: v.optional(v.id("sponsors")),
+    updatedByKey: v.string(),
     updatedAt: v.number(),
   })
-    .index("by_sponsor", ["sponsorId"])
-    .index("by_email_normalized", ["emailNormalized"])
-    .index("by_auth_user_id", ["authUserId"]),
-
-  competitionSponsorOverrides: defineTable(competitionSponsorOverrideFields)
-    .index("by_competitionId", ["competitionId"])
-    .index("by_manualSponsorId", ["manualSponsorId"]),
-}
+    .index("by_competition_key", ["competitionKey"])
+    .index("by_manual_sponsor_id", ["manualSponsorId"]),
+})

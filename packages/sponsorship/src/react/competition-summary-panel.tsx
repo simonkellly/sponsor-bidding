@@ -1,6 +1,6 @@
 import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
 import {
   Card,
   CardContent,
@@ -8,20 +8,20 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@si/ui/card"
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible"
-import { buildGoogleMapsUrl } from "@/plugins/sponsor/components/competition-summary-maps"
-import { SponsorMetricDetail } from "@/plugins/sponsor/components/sponsor-metric-tile"
+} from "@si/ui/collapsible"
+import { buildGoogleMapsUrl } from "./competition-summary-maps"
+import { SponsorMetricDetail } from "./sponsor-metric-tile"
 import type {
   SponsorshipCompetitionSummary,
   SponsorshipCompetitionSummarySource,
-} from "@/convex/plugins/sponsor/lib/competitionSnapshot"
-import { formatDateRange } from "@/lib/format/irish-dates"
-import { formatWcaEventLabel } from "@/lib/wca-events"
+} from "../api/portal"
+import { formatDateRange } from "@si/ui/date-format"
+import { formatWcaEventLabel } from "./wca-events"
 
 function EventsSummary({ eventIds }: { eventIds: string[] }) {
   if (eventIds.length === 0) {
@@ -50,7 +50,7 @@ function EventsSummary({ eventIds }: { eventIds: string[] }) {
 
 export function AuctionCompetitionSummaryPanel(props: {
   summary: SponsorshipCompetitionSummary
-  source: SponsorshipCompetitionSummarySource
+  source: SponsorshipCompetitionSummarySource | "competition_record"
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const dateRange = formatDateRange(

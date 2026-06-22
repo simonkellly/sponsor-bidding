@@ -1,9 +1,8 @@
-import type { Doc } from "@/convex/_generated/dataModel"
+import type { AuctionState } from "./visibility"
 
-type StartTargetInput = Pick<
-  Doc<"sponsorshipAuctions">,
-  "state" | "startsAt"
-> & {
+interface StartTargetInput {
+  state: AuctionState
+  startsAt: number
   now: number
 }
 

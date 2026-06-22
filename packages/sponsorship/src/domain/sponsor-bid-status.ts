@@ -1,5 +1,8 @@
-import type { Doc, Id } from "@/convex/_generated/dataModel"
-import { isProxyAuctionFramework } from "@/convex/plugins/sponsor/lib/types"
+import {
+  isProxyAuctionFramework,
+  type SponsorshipAuctionFramework,
+} from "./auction-framework"
+import type { AuctionState } from "./visibility"
 
 export type SponsorBidStatus =
   | "winning"
@@ -9,14 +12,16 @@ export type SponsorBidStatus =
   | "bid_submitted"
   | "no_bid_submitted"
 
-type AuctionSlice = Pick<
-  Doc<"sponsorshipAuctions">,
-  "framework" | "state" | "currentLeaderSponsorId" | "winnerSponsorId"
->
+interface AuctionSlice<TSponsorId extends string> {
+  framework: SponsorshipAuctionFramework
+  state: AuctionState
+  currentLeaderSponsorId?: TSponsorId
+  winnerSponsorId?: TSponsorId
+}
 
-export function resolveSponsorBidStatus(input: {
-  auction: AuctionSlice
-  sponsorId: Id<"sponsors">
+export function resolveSponsorBidStatus<TSponsorId extends string>(input: {
+  auction: AuctionSlice<TSponsorId>
+  sponsorId: TSponsorId
   hasSponsorValidBid: boolean
 }): SponsorBidStatus | undefined {
   const { auction, sponsorId, hasSponsorValidBid } = input
@@ -32,9 +37,9 @@ export function resolveSponsorBidStatus(input: {
   return resolveSealedBidStatus(auction, sponsorId, hasSponsorValidBid)
 }
 
-function resolveProxyBidStatus(
-  auction: AuctionSlice,
-  sponsorId: Id<"sponsors">,
+function resolveProxyBidStatus<TSponsorId extends string>(
+  auction: AuctionSlice<TSponsorId>,
+  sponsorId: TSponsorId,
   hasSponsorValidBid: boolean
 ): SponsorBidStatus {
   if (auction.state === "active") {
@@ -49,9 +54,9 @@ function resolveProxyBidStatus(
   return auction.winnerSponsorId === sponsorId ? "winner" : "not_winner"
 }
 
-function resolveSealedBidStatus(
-  auction: AuctionSlice,
-  sponsorId: Id<"sponsors">,
+function resolveSealedBidStatus<TSponsorId extends string>(
+  auction: AuctionSlice<TSponsorId>,
+  sponsorId: TSponsorId,
   hasSponsorValidBid: boolean
 ): SponsorBidStatus {
   if (auction.state === "active") {
@@ -65,9 +70,11 @@ function resolveSealedBidStatus(
   return auction.winnerSponsorId === sponsorId ? "winner" : "not_winner"
 }
 
-export function shouldSkipAuctionActiveReminder(input: {
-  auction: AuctionSlice
-  sponsorId: Id<"sponsors">
+export function shouldSkipAuctionActiveReminder<
+  TSponsorId extends string,
+>(input: {
+  auction: AuctionSlice<TSponsorId>
+  sponsorId: TSponsorId
   hasSponsorValidBid: boolean
 }): boolean {
   const status = resolveSponsorBidStatus(input)

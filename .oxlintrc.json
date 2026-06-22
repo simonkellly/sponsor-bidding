@@ -14,8 +14,11 @@
     ".claude",
     "dist",
     "src/components/ui",
+    "packages/ui/src",
     "src/routeTree.gen.ts",
     "convex/**/_generated",
+    "apps/**/convex/**/_generated",
+    "packages/**/_generated",
     "convex/plugins/**/openapiClient"
   ],
   "overrides": [
@@ -276,7 +279,7 @@
       "plugins": ["typescript"]
     },
     {
-      "files": ["convex/plugins/sponsor/emails/**/*.{ts,tsx}"],
+      "files": ["packages/sponsorship/src/auth/otp/**/*.{ts,tsx}"],
       "rules": {
         "react/only-export-components": "off"
       },
