@@ -1,21 +1,18 @@
-import { Link } from "@tanstack/react-router"
+import { SponsorFrameworkGuideAccordion } from "@si/sponsorship/react/sponsor-framework-guide-accordion"
+import { ProxyBidIncrementTable } from "@si/sponsorship/react/proxy-bid-increment-table"
+import {
+  SPONSOR_AUCTIONS_OVERVIEW,
+  SPONSOR_BIDDING_NOTICE,
+  SPONSOR_CLOSING_AND_RESULTS,
+  SPONSOR_MINIMUM_BIDS,
+  SPONSOR_TEAM_EMAIL,
+} from "@si/sponsorship/react/sponsor-guide"
+import { PortalPageShell, SponsorPageHeader } from "../portal-page-shell"
+import { SponsorPageLoading } from "@si/sponsorship/react/sponsor-ui"
+import { SPONSOR_GUIDE_PAGE_TITLE } from "@si/sponsorship/react/sponsorship-ui"
 import { AlertTriangle, ArrowLeft, LogIn, LogOut, Mail } from "lucide-react"
-import {
-  SponsorPageHeader,
-  SponsorPageShell,
-} from "@/plugins/sponsor/components/sponsor-page-layout"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { SponsorPageLoading } from "@/plugins/sponsor/components/sponsor-ui"
-import { ProxyBidIncrementTable } from "@/plugins/sponsor/components/proxy-bid-increment-table"
-import { SponsorFrameworkGuideCard } from "@/plugins/sponsor/components/sponsor-framework-guide-card"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { Alert, AlertDescription, AlertTitle } from "@si/ui/alert"
+import { Button } from "@si/ui/button"
 import {
   Card,
   CardContent,
@@ -23,59 +20,52 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { useSponsorPortalSignOut } from "@/plugins/sponsor/lib/use-sponsor-portal-sign-out"
-import { useSponsorSessionToken } from "@/plugins/sponsor/lib/sponsor-session-token"
-import {
-  SPONSOR_AUCTIONS_OVERVIEW,
-  SPONSOR_BIDDING_NOTICE,
-  SPONSOR_CLOSING_AND_RESULTS,
-  SPONSOR_MINIMUM_BIDS,
-  SPONSOR_TEAM_EMAIL,
-} from "@/plugins/sponsor/lib/sponsor-guide"
-import {
-  SPONSORSHIP_AUCTION_FRAMEWORKS,
-  auctionFrameworkLabel,
-} from "@/convex/plugins/sponsor/lib/types"
-import { SPONSOR_GUIDE_PAGE_TITLE } from "@/plugins/sponsor/lib/sponsorship-ui"
+} from "@si/ui/card"
+import { AppLink } from "../navigation"
+import { ThemeToggle } from "../theme-toggle"
+import { usePortalSignOut } from "../use-portal-sign-out"
 
-export function PortalGuidePage() {
-  const { sessionToken, isPending: authPending } = useSponsorSessionToken()
-  const onLogout = useSponsorPortalSignOut()
-  const isSignedIn = sessionToken !== null
+export function GuidePage({
+  signedIn,
+  authPending = false,
+}: {
+  signedIn: boolean
+  authPending?: boolean
+}) {
+  const onLogout = usePortalSignOut()
 
   if (authPending) {
     return <SponsorPageLoading />
   }
 
-  const backTo = isSignedIn ? "/sponsor/auctions" : "/sponsor/login"
-  const backLabel = isSignedIn ? "Back to auctions" : "Back to sign in"
+  const backHref = signedIn ? "/auctions" : "/login"
+  const backLabel = signedIn ? "Back to auctions" : "Back to sign in"
 
   return (
-    <SponsorPageShell maxWidthClassName="max-w-3xl">
+    <PortalPageShell maxWidthClassName="max-w-3xl">
       <SponsorPageHeader
         title={SPONSOR_GUIDE_PAGE_TITLE}
         subtitle="Auction formats, bidding rules, and sponsorship policy"
         actions={
           <>
             <Button asChild variant="ghost" size="sm">
-              <Link to={backTo}>
+              <AppLink href={backHref}>
                 <ArrowLeft className="size-4" />
                 {backLabel}
-              </Link>
+              </AppLink>
             </Button>
             <ThemeToggle />
-            {isSignedIn ? (
+            {signedIn ? (
               <Button variant="outline" onClick={() => void onLogout()}>
                 <LogOut className="size-4" />
                 Log out
               </Button>
             ) : (
               <Button asChild variant="outline">
-                <Link to="/sponsor/login">
+                <AppLink href="/login">
                   <LogIn className="size-4" />
                   Sign in
-                </Link>
+                </AppLink>
               </Button>
             )}
           </>
@@ -105,22 +95,7 @@ export function PortalGuidePage() {
           <CardTitle>Auction formats</CardTitle>
         </CardHeader>
         <CardContent>
-          <Accordion
-            type="single"
-            collapsible
-            defaultValue={SPONSORSHIP_AUCTION_FRAMEWORKS[0]}
-          >
-            {SPONSORSHIP_AUCTION_FRAMEWORKS.map((framework) => (
-              <AccordionItem key={framework} value={framework}>
-                <AccordionTrigger>
-                  {auctionFrameworkLabel(framework)}
-                </AccordionTrigger>
-                <AccordionContent>
-                  <SponsorFrameworkGuideCard framework={framework} embedded />
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <SponsorFrameworkGuideAccordion />
         </CardContent>
       </Card>
 
@@ -178,6 +153,6 @@ export function PortalGuidePage() {
           </Button>
         </CardFooter>
       </Card>
-    </SponsorPageShell>
+    </PortalPageShell>
   )
 }

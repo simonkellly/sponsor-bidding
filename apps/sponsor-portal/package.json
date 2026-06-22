@@ -1,0 +1,35 @@
+{
+  "name": "@si/sponsor-portal",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b && vite build",
+    "build:hq": "tsc -b && vite build --mode hq",
+    "build:standalone": "tsc -b && vite build --mode standalone",
+    "dev": "vite --port 5174",
+    "dev:hq": "vite --port 5174 --mode hq",
+    "dev:standalone": "vite --port 5174 --mode standalone",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@convex-dev/better-auth": "catalog:",
+    "@si/sponsorship": "workspace:*",
+    "@si/ui": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "better-auth": "catalog:",
+    "convex": "catalog:",
+    "date-fns": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "sonner": "catalog:",
+    "vite": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,39 +1,35 @@
-import { Link, useNavigate } from "@tanstack/react-router"
-import { useEffect, useState } from "react"
-import type { SubmitEvent } from "react"
+import { useEffect, useState, type SubmitEvent } from "react"
 import { toast } from "sonner"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { SPONSOR_LOGIN_STEPS } from "@si/sponsorship/react/sponsor-guide"
+import { SponsorButtonSpinner } from "@si/sponsorship/react/sponsor-ui"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Spinner } from "@/components/ui/spinner"
-import { SponsorButtonSpinner } from "@/plugins/sponsor/components/sponsor-ui"
-import { SPONSOR_LOGIN_STEPS } from "@/plugins/sponsor/lib/sponsor-guide"
-import { sponsorAuthClient } from "@/plugins/sponsor/lib/sponsor-auth-client"
-import { useSponsorSessionToken } from "@/plugins/sponsor/lib/sponsor-session-token"
+} from "@si/ui/card"
+import { Input } from "@si/ui/input"
+import { Label } from "@si/ui/label"
+import { Spinner } from "@si/ui/spinner"
+import { sponsorAuthClient, useSponsorSession } from "../auth"
+import { AppLink } from "../navigation"
+import { navigate } from "../navigation-state"
 
 const OTP_REQUEST_UI_TIMEOUT_MS = 3_000
 
-export function PortalLoginPage() {
-  const navigate = useNavigate()
-  const { data: session, isPending } = sponsorAuthClient.useSession()
-  const { sessionToken: storedSessionToken } = useSponsorSessionToken()
+export function LoginPage() {
+  const { isPending, sessionToken } = useSponsorSession()
   const [email, setEmail] = useState("")
   const [otp, setOtp] = useState("")
   const [otpSent, setOtpSent] = useState(false)
   const [isBusy, setIsBusy] = useState(false)
 
   useEffect(() => {
-    if (!session && storedSessionToken === null) return
-    void navigate({ to: "/sponsor/auctions" })
-  }, [navigate, session, storedSessionToken])
+    if (!isPending && sessionToken !== null) navigate("/auctions", true)
+  }, [isPending, sessionToken])
 
   const normalizedEmail = email.trim().toLowerCase()
 
@@ -137,7 +133,7 @@ export function PortalLoginPage() {
       })
       ensureNoAuthError(result, "Failed to sign in.")
       toast.success("Signed in.")
-      await navigate({ to: "/sponsor/auctions" })
+      navigate("/auctions", true)
     }, "Failed to sign in.")
   }
 
@@ -238,12 +234,12 @@ export function PortalLoginPage() {
                 </ol>
                 <p className="mt-4 text-center text-sm text-muted-foreground">
                   After signing in, open{" "}
-                  <Link
-                    to="/sponsor/guide"
+                  <AppLink
+                    href="/guide"
                     className="font-medium text-foreground underline-offset-4 hover:underline"
                   >
                     sponsor information
-                  </Link>{" "}
+                  </AppLink>{" "}
                   for auction formats and bidding rules.
                 </p>
               </CardContent>

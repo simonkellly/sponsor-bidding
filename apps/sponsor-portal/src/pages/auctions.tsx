@@ -1,55 +1,46 @@
-import { Link, Outlet, useRouterState } from "@tanstack/react-router"
+import {
+  sponsorPortalApi,
+  type SponsorAuctionListItem,
+} from "@si/sponsorship/api/portal"
+import { auctionFrameworkLabel } from "@si/sponsorship/domain/auction-framework"
+import { AuctionCompetitionSummaryCompact } from "@si/sponsorship/react/competition-summary-panel"
+import { PageListMessage } from "@si/sponsorship/react/page-list-message"
+import { PortalPageShell, SponsorPageHeader } from "../portal-page-shell"
+import { SponsorBidStatusBadge } from "@si/sponsorship/react/sponsor-bid-status-badge"
+import { SponsoredCompetitionCard } from "@si/sponsorship/react/sponsored-competition-card"
+import { SponsorMetricLabel } from "@si/sponsorship/react/sponsor-metric-tile"
+import { SponsorInlineLoading } from "@si/sponsorship/react/sponsor-ui"
+import {
+  formatAuctionTablePrice,
+  formatMoney,
+  SPONSOR_GUIDE_PAGE_TITLE,
+  sponsorshipStateLabel,
+} from "@si/sponsorship/react/sponsorship-ui"
+import { StatCard } from "@si/sponsorship/react/stat-card"
 import { useQuery } from "convex/react"
-import type { FunctionReturnType } from "convex/server"
-import { ArrowRight, BookOpen, LogOut, Settings } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
+import { ArrowRight, BookOpen, LogOut, Settings } from "lucide-react"
 import { useMemo, type ReactNode } from "react"
-import { api } from "@/convex/_generated/api"
-import { PageListMessage } from "@/components/layout/page-list-message"
-import { StatCard } from "@/components/stat-card"
-import { AuctionCompetitionSummaryCompact } from "@/plugins/sponsor/components/competition-summary-panel"
-import { SponsoredCompetitionCard } from "@/plugins/sponsor/components/sponsored-competition-card"
-import { SponsorMetricLabel } from "@/plugins/sponsor/components/sponsor-metric-tile"
-import { SponsorBidStatusBadge } from "@/plugins/sponsor/components/sponsor-bid-status-badge"
-import {
-  SponsorInlineLoading,
-  SponsorPageLoading,
-} from "@/plugins/sponsor/components/sponsor-ui"
-import {
-  SponsorPageHeader,
-  SponsorPageShell,
-} from "@/plugins/sponsor/components/sponsor-page-layout"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge } from "@si/ui/badge"
+import { Button } from "@si/ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useSponsorPortalSignOut } from "@/plugins/sponsor/lib/use-sponsor-portal-sign-out"
-import { useRequireSponsorSession } from "@/plugins/sponsor/lib/sponsor-session-token"
-import { useRetainedQueryResult } from "@/hooks/convex/use-retained-query-result"
-import { cn } from "@/lib/utils"
-import { auctionFrameworkLabel } from "@/convex/plugins/sponsor/lib/types"
-import {
-  formatAuctionTablePrice,
-  formatEuroFromCents,
-  SPONSOR_GUIDE_PAGE_TITLE,
-  sponsorshipStateLabel,
-} from "@/plugins/sponsor/lib/sponsorship-ui"
-
-type PortalAuctionListRow = FunctionReturnType<
-  typeof api.plugins.sponsor.portal.auctions.listAuctions
->[number]
+} from "@si/ui/card"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@si/ui/tabs"
+import { cn } from "@si/ui/utils"
+import { AppLink } from "../navigation"
+import { ThemeToggle } from "../theme-toggle"
+import { usePortalSignOut } from "../use-portal-sign-out"
+import { useRetainedQueryResult } from "@si/ui/use-retained-query-result"
 
 const VISIBLE_STATES = ["active", "scheduled", "closed"] as const
 type VisibleState = (typeof VISIBLE_STATES)[number]
 
-function auctionListActionLabel(auction: PortalAuctionListRow): string {
+function auctionListActionLabel(auction: SponsorAuctionListItem): string {
   if (auction.state === "closed") return "View result"
   if (auction.state === "scheduled") return "Preview auction"
   switch (auction.sponsorBidStatus) {
@@ -77,7 +68,7 @@ interface AuctionListMetricColumn {
 function AuctionListStatusValue({
   status,
 }: {
-  status: PortalAuctionListRow["sponsorBidStatus"]
+  status: SponsorAuctionListItem["sponsorBidStatus"]
 }) {
   if (!status) {
     return <span className="text-sm text-muted-foreground">Not started</span>
@@ -86,7 +77,7 @@ function AuctionListStatusValue({
 }
 
 function auctionListMetrics(
-  auction: PortalAuctionListRow
+  auction: SponsorAuctionListItem
 ): AuctionListMetricColumn[] {
   const { amountCents } = formatAuctionTablePrice(auction)
   const statusColumn = {
@@ -104,7 +95,7 @@ function auctionListMetrics(
       },
       {
         label: "Final winning bid",
-        value: formatEuroFromCents(amountCents),
+        value: formatMoney(amountCents, auction.currency),
         valueClassName: "tabular-nums",
       },
       { label: "Your result", ...statusColumn },
@@ -121,7 +112,7 @@ function auctionListMetrics(
       },
       {
         label: "Opening bid",
-        value: formatEuroFromCents(auction.startPriceCents),
+        value: formatMoney(auction.startPriceCents, auction.currency),
         valueClassName: "tabular-nums",
       },
       { label: "Your status", ...statusColumn },
@@ -137,7 +128,7 @@ function auctionListMetrics(
     },
     {
       label: "Current price",
-      value: formatEuroFromCents(amountCents),
+      value: formatMoney(amountCents, auction.currency),
       valueClassName: "tabular-nums",
     },
     { label: "Your status", ...statusColumn },
@@ -170,7 +161,7 @@ function AuctionListMetricGrid({
   )
 }
 
-function AuctionListRow({ auction }: { auction: PortalAuctionListRow }) {
+function AuctionListRow({ auction }: { auction: SponsorAuctionListItem }) {
   const actionLabel = auctionListActionLabel(auction)
   const isActive = auction.state === "active"
   const showNeedsAttention =
@@ -203,13 +194,10 @@ function AuctionListRow({ auction }: { auction: PortalAuctionListRow }) {
             <AuctionListMetricGrid columns={auctionListMetrics(auction)} />
           </div>
           <Button asChild variant={isActive ? "default" : "outline"}>
-            <Link
-              to="/sponsor/auctions/$auctionId"
-              params={{ auctionId: auction.id }}
-            >
+            <AppLink href={`/auctions/${auction.id}`}>
               {actionLabel}
               <ArrowRight className="size-4" />
-            </Link>
+            </AppLink>
           </Button>
         </div>
       </CardContent>
@@ -217,37 +205,21 @@ function AuctionListRow({ auction }: { auction: PortalAuctionListRow }) {
   )
 }
 
-export function PortalAuctionsPage() {
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
+export function AuctionsPage({ sessionToken }: { sessionToken: string }) {
+  const onLogout = usePortalSignOut()
+  const meResult = useQuery(sponsorPortalApi.auth.me, { sessionToken })
+  const auctionsResult = useQuery(sponsorPortalApi.portal.listAuctions, {
+    sessionToken,
   })
-  const segments = pathname.split("/").filter(Boolean)
-  const isAuctionDetailRoute =
-    segments.length > 2 &&
-    segments[0] === "sponsor" &&
-    segments[1] === "auctions"
-  const { sessionToken, authPending } = useRequireSponsorSession()
-  const onLogout = useSponsorPortalSignOut()
-  const meResult = useQuery(
-    api.plugins.sponsor.portal.auth.me,
-    sessionToken !== null ? { sessionToken } : "skip"
-  )
-  const auctionsResult = useQuery(
-    api.plugins.sponsor.portal.auctions.listAuctions,
-    sessionToken !== null ? { sessionToken } : "skip"
-  )
   const sponsorshipsResult = useQuery(
-    api.plugins.sponsor.portal.sponsorships.listMySponsorships,
-    sessionToken !== null ? { sessionToken } : "skip"
+    sponsorPortalApi.portal.listMySponsorships,
+    { sessionToken }
   )
-  const meState = useRetainedQueryResult(meResult, sessionToken ?? "skip")
-  const auctionsState = useRetainedQueryResult(
-    auctionsResult,
-    sessionToken ?? "skip"
-  )
+  const meState = useRetainedQueryResult(meResult, sessionToken)
+  const auctionsState = useRetainedQueryResult(auctionsResult, sessionToken)
   const sponsorshipsState = useRetainedQueryResult(
     sponsorshipsResult,
-    sessionToken ?? "skip"
+    sessionToken
   )
   const me = meState.data
   const auctions = useMemo(() => auctionsState.data ?? [], [auctionsState.data])
@@ -271,15 +243,8 @@ export function PortalAuctionsPage() {
     }
   }, [auctions])
 
-  if (authPending || sessionToken === null) {
-    return <SponsorPageLoading />
-  }
-  if (isAuctionDetailRoute) {
-    return <Outlet />
-  }
-
   return (
-    <SponsorPageShell maxWidthClassName="max-w-6xl">
+    <PortalPageShell maxWidthClassName="max-w-6xl">
       <SponsorPageHeader
         title={
           me?.sponsor.name !== undefined && me.sponsor.name.length > 0
@@ -290,16 +255,16 @@ export function PortalAuctionsPage() {
           <>
             <ThemeToggle />
             <Button asChild variant="outline">
-              <Link to="/sponsor/guide">
+              <AppLink href="/guide">
                 <BookOpen className="size-4" />
                 Guide
-              </Link>
+              </AppLink>
             </Button>
             <Button asChild variant="outline" size="icon">
-              <Link to="/sponsor/settings">
+              <AppLink href="/settings">
                 <Settings className="size-4" />
                 <span className="sr-only">Settings</span>
-              </Link>
+              </AppLink>
             </Button>
             <Button variant="outline" onClick={() => void onLogout()}>
               <LogOut className="size-4" />
@@ -402,11 +367,16 @@ export function PortalAuctionsPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {sponsorships.map((sponsorship) => (
               <SponsoredCompetitionCard
-                key={sponsorship.competitionId}
+                key={sponsorship.competitionKey}
                 competitionName={sponsorship.competitionName}
                 competitionSummary={sponsorship.competitionSummary}
                 lifecycle={sponsorship.lifecycle}
                 managementAuctionId={sponsorship.managementAuctionId}
+                renderAuctionLink={({ href, className, children }) => (
+                  <AppLink href={href} className={className}>
+                    {children}
+                  </AppLink>
+                )}
               />
             ))}
           </div>
@@ -423,13 +393,13 @@ export function PortalAuctionsPage() {
         </CardHeader>
         <CardContent>
           <Button asChild variant="outline">
-            <Link to="/sponsor/guide">
+            <AppLink href="/guide">
               <BookOpen className="size-4" />
               Read sponsor information
-            </Link>
+            </AppLink>
           </Button>
         </CardContent>
       </Card>
-    </SponsorPageShell>
+    </PortalPageShell>
   )
 }

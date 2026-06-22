@@ -17,6 +17,7 @@ import type * as http from "../http.js";
 import type * as maintenance from "../maintenance.js";
 import type * as sponsorship_admin from "../sponsorship/admin.js";
 import type * as sponsorship_auth from "../sponsorship/auth.js";
+import type * as sponsorship_competitions from "../sponsorship/competitions.js";
 import type * as sponsorship_portal from "../sponsorship/portal.js";
 import type * as wca from "../wca.js";
 
@@ -36,6 +37,7 @@ declare const fullApi: ApiFromModules<{
   maintenance: typeof maintenance;
   "sponsorship/admin": typeof sponsorship_admin;
   "sponsorship/auth": typeof sponsorship_auth;
+  "sponsorship/competitions": typeof sponsorship_competitions;
   "sponsorship/portal": typeof sponsorship_portal;
   wca: typeof wca;
 }>;

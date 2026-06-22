@@ -90,4 +90,16 @@ describe("sponsorship host contract", () => {
     expect(names(hq)).toEqual(names(shared))
     expect(names(standalone)).toEqual(names(shared))
   })
+
+  test("HQ and standalone expose sponsor-authorized snapshot refresh", () => {
+    expect(
+      names([
+        hqApi.sponsorship.competitions.refreshCompetitionSnapshot,
+        standaloneApi.sponsorship.competitions.refreshCompetitionSnapshot,
+      ])
+    ).toEqual([
+      "sponsorship/competitions:refreshCompetitionSnapshot",
+      "sponsorship/competitions:refreshCompetitionSnapshot",
+    ])
+  })
 })

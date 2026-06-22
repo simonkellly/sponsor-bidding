@@ -1,14 +1,15 @@
-import { Navigate, useNavigate } from "@tanstack/react-router"
-import type { Id } from "@/convex/_generated/dataModel"
-import { ConvexError } from "convex/values"
-import { messageFromErrorPayload } from "@/convex/integrations/errorPayload"
-import { useAction, useMutation, useQuery } from "convex/react"
-import { ArrowLeft, ArrowUpRight, Info, ShieldCheck } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
-import type { SubmitEvent } from "react"
-import { toast } from "sonner"
-import { api } from "@/convex/_generated/api"
-import { AuctionBiddingHelpDialog } from "@/plugins/sponsor/components/auction-bidding-help"
+import { sponsorPortalApi } from "@si/sponsorship/api/portal"
+import {
+  auctionFrameworkLabel,
+  isProxyAuctionFramework,
+  isSealedAuctionFramework,
+} from "@si/sponsorship/domain/auction-framework"
+import {
+  formatAuctionCountdown,
+  parseBidAmountCents,
+  resolveDisplayedMaxBidEuros,
+} from "@si/sponsorship/react/auction-bid-form"
+import { AuctionBiddingHelpDialog } from "@si/sponsorship/react/auction-bidding-help"
 import {
   AuctionBidActivityCard,
   AuctionBiddingActionCard,
@@ -16,55 +17,39 @@ import {
   AuctionProxyBiddingPanels,
   AuctionProxyHeroStatusCard,
   AuctionUnavailableCard,
-} from "@/plugins/sponsor/components/auction-bidding-cards"
-import { AuctionCompetitionSummaryPanel } from "@/plugins/sponsor/components/competition-summary-panel"
-import {
-  SponsorPageHeader,
-  SponsorPageShell,
-} from "@/plugins/sponsor/components/sponsor-page-layout"
-import { SponsorPageLoading } from "@/plugins/sponsor/components/sponsor-ui"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
-import { formatDateTime } from "@/lib/format/irish-dates"
-import {
-  auctionFrameworkLabel,
-  isProxyAuctionFramework,
-  isSealedAuctionFramework,
-} from "@/convex/plugins/sponsor/lib/types"
+} from "@si/sponsorship/react/auction-bidding-cards"
+import { AuctionCompetitionSummaryPanel } from "@si/sponsorship/react/competition-summary-panel"
+import { PortalPageShell, SponsorPageHeader } from "../portal-page-shell"
+import { SponsorPageLoading } from "@si/sponsorship/react/sponsor-ui"
 import {
   displayAuctionPriceCents,
-  formatEuroFromCents,
+  formatMoney,
   proxyDirectBidCopy,
   proxyMaxBidCopy,
   SPONSORSHIP_BIDDING_HELP_TITLE,
   sponsorshipStateBadgeVariant,
   sponsorshipStateLabel,
-} from "@/plugins/sponsor/lib/sponsorship-ui"
-import {
-  formatAuctionCountdown,
-  parseBidAmountCents,
-  resolveDisplayedMaxBidEuros,
-} from "@/plugins/sponsor/lib/auction-bid-form"
-import { useRequireSponsorSession } from "@/plugins/sponsor/lib/sponsor-session-token"
-import { useRetainedQueryResult } from "@/hooks/convex/use-retained-query-result"
+} from "@si/sponsorship/react/sponsorship-ui"
+import { toSponsorBidErrorMessage } from "@si/sponsorship/react/convex-errors"
+import { makeFunctionReference } from "convex/server"
+import { useAction, useMutation, useQuery } from "convex/react"
+import { ArrowLeft, ArrowUpRight, Info, ShieldCheck } from "lucide-react"
+import { useEffect, useRef, useState, type SubmitEvent } from "react"
+import { toast } from "sonner"
+import { Alert, AlertDescription, AlertTitle } from "@si/ui/alert"
+import { Button } from "@si/ui/button"
+import { formatDateTime } from "@si/ui/date-format"
+import { AppLink } from "../navigation"
+import { navigate } from "../navigation-state"
+import { useRetainedQueryResult } from "@si/ui/use-retained-query-result"
 
-function toSponsorBidErrorMessage(
-  // oxlint-disable-next-line typescript/no-restricted-types -- catch bindings are unknown
-  caught: unknown
-): string {
-  if (caught instanceof ConvexError) {
-    return messageFromErrorPayload(caught.data) ?? "Failed to submit bid."
-  }
-  return "Failed to submit bid."
-}
-
-export function PortalAuctionDetailPage({
-  auctionId: typedAuctionId,
+export function AuctionDetailPage({
+  sessionToken,
+  auctionId,
 }: {
-  auctionId: Id<"sponsorshipAuctions">
+  sessionToken: string
+  auctionId: string
 }) {
-  const navigate = useNavigate()
-  const { sessionToken, authPending } = useRequireSponsorSession()
   const [amountEuros, setAmountEuros] = useState("")
   const [isBiddingHelpOpen, setIsBiddingHelpOpen] = useState(false)
   const [isSubmittingBid, setIsSubmittingBid] = useState(false)
@@ -81,11 +66,14 @@ export function PortalAuctionDetailPage({
   const [maxAmountEurosAuctionId, setMaxAmountEurosAuctionId] = useState<
     string | null
   >(null)
-  const placeBid = useMutation(api.plugins.sponsor.portal.auctions.placeBid)
-  const setMaxBid = useMutation(api.plugins.sponsor.portal.auctions.setMaxBid)
+  const placeBid = useMutation(sponsorPortalApi.portal.placeBid)
+  const setMaxBid = useMutation(sponsorPortalApi.portal.setMaxBid)
   const refreshCompetitionSnapshot = useAction(
-    api.plugins.sponsor.admin.auctions.competitionSnapshot
-      .refreshCompetitionSnapshot
+    makeFunctionReference<
+      "action",
+      { auctionId: string; sessionToken?: string },
+      { status: string; message: string }
+    >("sponsorship/competitions:refreshCompetitionSnapshot")
   )
 
   useEffect(() => {
@@ -97,24 +85,17 @@ export function PortalAuctionDetailPage({
     }
   }, [])
 
-  const dataResult = useQuery(
-    api.plugins.sponsor.portal.auctions.getAuction,
-    sessionToken !== null
-      ? {
-          sessionToken,
-          auctionId: typedAuctionId,
-        }
-      : "skip"
-  )
+  const dataResult = useQuery(sponsorPortalApi.portal.getAuction, {
+    sessionToken,
+    auctionId,
+  })
   const dataState = useRetainedQueryResult(
     dataResult,
-    sessionToken !== null ? `${sessionToken}:${typedAuctionId}` : "skip"
+    `${sessionToken}:${auctionId}`
   )
   const queryData = dataState.data
   const currentAuctionId =
-    queryData !== undefined && queryData !== null
-      ? String(queryData.auction.id)
-      : null
+    queryData !== undefined && queryData !== null ? queryData.auction.id : null
   const maxAmountEuros = resolveDisplayedMaxBidEuros({
     override: maxAmountEurosOverride,
     overrideAuctionId: maxAmountEurosAuctionId,
@@ -131,17 +112,13 @@ export function PortalAuctionDetailPage({
   }
 
   useEffect(() => {
-    if (
-      queryData === undefined ||
-      queryData === null ||
-      sessionToken === null
-    ) {
+    if (queryData === undefined || queryData === null) {
       return
     }
     if (queryData.auction.competitionSummarySource === "wca") {
       return
     }
-    const auctionIdToRefresh = String(queryData.auction.id)
+    const auctionIdToRefresh = queryData.auction.id
     if (refreshedSummaryAuctionIdRef.current === auctionIdToRefresh) return
     refreshedSummaryAuctionIdRef.current = auctionIdToRefresh
     void refreshCompetitionSnapshot({
@@ -150,24 +127,28 @@ export function PortalAuctionDetailPage({
     })
   }, [queryData, refreshCompetitionSnapshot, sessionToken])
 
-  if (authPending) {
-    return <SponsorPageLoading />
-  }
-  if (sessionToken === null) return null
+  useEffect(() => {
+    if (dataState.data === null) {
+      navigate("/auctions", true)
+    }
+  }, [dataState.data])
+
   if (dataState.isLoading) {
     return <SponsorPageLoading />
   }
   const data = dataState.data
   if (data === null) {
-    return <Navigate to="/sponsor/auctions" />
+    return null
   }
 
-  const isProxyAuction = isProxyAuctionFramework(data.auction.framework)
-  const minimumNextBidCents = data.auction.minimumNextBidCents
+  const { auction } = data
+  const formatEuro = (cents: number) => formatMoney(cents, auction.currency)
+  const isProxyAuction = isProxyAuctionFramework(auction.framework)
+  const minimumNextBidCents = auction.minimumNextBidCents
   const minimumNextBidEuros = (minimumNextBidCents / 100).toFixed(2)
   const minimumBidCents = isProxyAuction
     ? minimumNextBidCents
-    : data.auction.startPriceCents
+    : auction.startPriceCents
   const minimumBidEuros = (minimumBidCents / 100).toFixed(2)
 
   const requestSubmitBid = (event: SubmitEvent) => {
@@ -181,9 +162,7 @@ export function PortalAuctionDetailPage({
         toast.error("Enter a valid bid amount.")
         return
       case "below_minimum":
-        toast.error(
-          `Bid must be at least ${formatEuroFromCents(result.minimumCents)}.`
-        )
+        toast.error(`Bid must be at least ${formatEuro(result.minimumCents)}.`)
         return
       case "ok":
         setPendingBidCents(result.cents)
@@ -196,7 +175,7 @@ export function PortalAuctionDetailPage({
     try {
       await placeBid({
         sessionToken,
-        auctionId: typedAuctionId,
+        auctionId,
         amountCents: pendingBidCents,
       })
       toast.success(isProxyAuction ? "Bid submitted." : "Sealed bid submitted.")
@@ -223,7 +202,7 @@ export function PortalAuctionDetailPage({
         return
       case "below_minimum":
         toast.error(
-          `Max bid must be at least ${formatEuroFromCents(result.minimumCents)}.`
+          `Max bid must be at least ${formatEuro(result.minimumCents)}.`
         )
         return
       case "ok":
@@ -237,7 +216,7 @@ export function PortalAuctionDetailPage({
     try {
       await setMaxBid({
         sessionToken,
-        auctionId: typedAuctionId,
+        auctionId,
         maxAmountCents: pendingMaxBidCents,
       })
       toast.success("Max bid updated.")
@@ -250,52 +229,50 @@ export function PortalAuctionDetailPage({
     }
   }
 
-  const auctionEnded = data.auction.state === "closed"
+  const auctionEnded = auction.state === "closed"
   const closingStatusText = auctionEnded
-    ? `Closed ${formatDateTime(data.auction.endsAt)}`
-    : data.auction.state === "scheduled"
-      ? `Opens in ${formatAuctionCountdown(data.auction.startsAt, now)}`
-      : `Closes in ${formatAuctionCountdown(data.auction.endsAt, now)}`
+    ? `Closed ${formatDateTime(auction.endsAt)}`
+    : auction.state === "scheduled"
+      ? `Opens in ${formatAuctionCountdown(auction.startsAt, now)}`
+      : `Closes in ${formatAuctionCountdown(auction.endsAt, now)}`
   const isSealedPriceHidden =
-    isSealedAuctionFramework(data.auction.framework) &&
-    data.auction.state !== "closed"
+    isSealedAuctionFramework(auction.framework) && auction.state !== "closed"
   const isClosedSealedAuction =
-    isSealedAuctionFramework(data.auction.framework) &&
-    data.auction.state === "closed"
-  const currentPriceCentsForDisplay = displayAuctionPriceCents(data.auction)
+    isSealedAuctionFramework(auction.framework) && auction.state === "closed"
+  const currentPriceCentsForDisplay = displayAuctionPriceCents(auction)
   const bidActivityItems = data.events
     .slice()
     .reverse()
     .map((event) => ({
       id: event.id,
       sponsorLabel: event.sponsorLabel,
-      amountLabel: formatEuroFromCents(event.amountCents),
+      amountLabel: formatEuro(event.amountCents),
       isOwnBid: event.isOwnBid,
       typeLabel: event.isOwnBid ? (event.isAuto ? "Auto" : "Manual") : "Bid",
       createdAtLabel: formatDateTime(event.createdAt),
     }))
   const isWinningProxyBidder =
-    isProxyAuction && data.auction.sponsorBidStatus === "winning"
-  const directBidCopy = proxyDirectBidCopy(data.auction.sponsorBidStatus)
+    isProxyAuction && auction.sponsorBidStatus === "winning"
+  const directBidCopy = proxyDirectBidCopy(auction.sponsorBidStatus)
   const maxBidCopy = proxyMaxBidCopy(data.myMaxBidCents)
   const proxyStatusNotice = isWinningProxyBidder
     ? "You are currently winning! The proxy system will automatically bid on your behalf up to your secret maximum."
-    : data.auction.sponsorBidStatus === "not_winning"
+    : auction.sponsorBidStatus === "not_winning"
       ? "You are not winning. Place a counter bid to regain the lead, or raise your secret max so proxy bidding can respond for you."
       : "You have not bid yet. Place a visible bid, set a secret max, or do both before the auction closes."
   const isClosingSoon =
-    data.auction.state === "active" &&
-    data.auction.endsAt - now < 10 * 60 * 1000
+    auction.state === "active" && auction.endsAt - now < 10 * 60 * 1000
   const canBid = data.canBid
   const myMaxBidSummaryText =
     data.myMaxBidCents !== undefined
-      ? formatEuroFromCents(data.myMaxBidCents)
+      ? formatEuro(data.myMaxBidCents)
       : "No max bid set"
+
   return (
-    <SponsorPageShell maxWidthClassName="max-w-5xl">
+    <PortalPageShell maxWidthClassName="max-w-5xl">
       <SponsorPageHeader
-        title={data.auction.competitionName}
-        subtitle={auctionFrameworkLabel(data.auction.framework)}
+        title={auction.competitionName}
+        subtitle={auctionFrameworkLabel(auction.framework)}
         actions={
           <>
             <Button
@@ -308,12 +285,11 @@ export function PortalAuctionDetailPage({
               <Info className="size-4" />
               {SPONSORSHIP_BIDDING_HELP_TITLE}
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => void navigate({ to: "/sponsor/auctions" })}
-            >
-              <ArrowLeft className="size-4" />
-              Back to auctions
+            <Button asChild variant="outline">
+              <AppLink href="/auctions">
+                <ArrowLeft className="size-4" />
+                Back to auctions
+              </AppLink>
             </Button>
           </>
         }
@@ -322,18 +298,18 @@ export function PortalAuctionDetailPage({
       {isProxyAuction ? (
         <AuctionProxyHeroStatusCard
           currentPriceLabel={
-            data.auction.state === "closed" ? "Final price" : "Current price"
+            auction.state === "closed" ? "Final price" : "Current price"
           }
-          currentPriceText={formatEuroFromCents(currentPriceCentsForDisplay)}
+          currentPriceText={formatEuro(currentPriceCentsForDisplay)}
           closesAtText={closingStatusText}
           isClosingSoon={isClosingSoon}
-          sponsorBidStatus={data.auction.sponsorBidStatus}
+          sponsorBidStatus={auction.sponsorBidStatus}
           myMaxBidText={myMaxBidSummaryText}
         />
       ) : (
         <AuctionBiddingSummaryCard
-          stateLabel={sponsorshipStateLabel(data.auction.state)}
-          stateVariant={sponsorshipStateBadgeVariant(data.auction.state)}
+          stateLabel={sponsorshipStateLabel(auction.state)}
+          stateVariant={sponsorshipStateBadgeVariant(auction.state)}
           helpTitle={SPONSORSHIP_BIDDING_HELP_TITLE}
           closesAtText={closingStatusText}
           priceLabel={
@@ -346,28 +322,29 @@ export function PortalAuctionDetailPage({
           priceValue={
             isSealedPriceHidden
               ? "Sealed until close"
-              : formatEuroFromCents(currentPriceCentsForDisplay)
+              : formatEuro(currentPriceCentsForDisplay)
           }
-          sponsorBidStatus={data.auction.sponsorBidStatus}
+          sponsorBidStatus={auction.sponsorBidStatus}
           personalMetricLabel="Your latest bid"
           personalMetricText={
             data.myLastBidCents !== undefined
-              ? formatEuroFromCents(data.myLastBidCents)
+              ? formatEuro(data.myLastBidCents)
               : "No bid yet"
           }
         />
       )}
 
       <AuctionBiddingHelpDialog
-        framework={data.auction.framework}
+        framework={auction.framework}
         open={isBiddingHelpOpen}
         onOpenChange={setIsBiddingHelpOpen}
       />
 
-      {data.auction.state === "active" && canBid ? (
+      {auction.state === "active" && canBid ? (
         isProxyAuction ? (
           <AuctionProxyBiddingPanels
-            minimumNextBidText={formatEuroFromCents(minimumNextBidCents)}
+            currency={auction.currency}
+            minimumNextBidText={formatEuro(minimumNextBidCents)}
             amountEuros={amountEuros}
             maxAmountEuros={maxAmountEuros}
             minimumNextBidEuros={minimumNextBidEuros}
@@ -378,7 +355,7 @@ export function PortalAuctionDetailPage({
             maxBidDescription={maxBidCopy.description}
             maxBidSubmitLabel={maxBidCopy.submitLabel}
             statusNotice={proxyStatusNotice}
-            sponsorBidStatus={data.auction.sponsorBidStatus}
+            sponsorBidStatus={auction.sponsorBidStatus}
             isSubmittingNormalBid={isSubmittingBid}
             isSubmittingMaxBid={isSubmittingMaxBid}
             normalBidConfirmation={
@@ -388,7 +365,7 @@ export function PortalAuctionDetailPage({
                     title: directBidCopy.confirmationTitle,
                     description: directBidCopy.confirmationDescription,
                     amountLabel: "Visible bid",
-                    amountValue: formatEuroFromCents(pendingBidCents),
+                    amountValue: formatEuro(pendingBidCents),
                     detailLabel: "Current effect",
                     detailValue: isWinningProxyBidder
                       ? "Raises visible price"
@@ -412,7 +389,7 @@ export function PortalAuctionDetailPage({
                     title: maxBidCopy.confirmationTitle,
                     description: maxBidCopy.confirmationDescription,
                     amountLabel: "Secret max",
-                    amountValue: formatEuroFromCents(pendingMaxBidCents),
+                    amountValue: formatEuro(pendingMaxBidCents),
                     detailLabel: "Current effect",
                     detailValue: "Stays hidden",
                     confirmLabel: maxBidCopy.submitLabel,
@@ -443,7 +420,7 @@ export function PortalAuctionDetailPage({
               description:
                 "Enter the amount you are willing to pay. You can update it before the auction closes.",
               minimumLabel: "Minimum sealed bid",
-              minimumValue: formatEuroFromCents(minimumBidCents),
+              minimumValue: formatEuro(minimumBidCents),
               minimumHint: "Only your latest submitted sealed bid counts.",
               inputId: "amount",
               inputLabel: "Bid amount (EUR)",
@@ -459,7 +436,7 @@ export function PortalAuctionDetailPage({
             }}
             sealedNotice={
               data.myLastBidCents !== undefined
-                ? `Your submitted bid is ${formatEuroFromCents(data.myLastBidCents)}. Submitting again replaces it.`
+                ? `Your submitted bid is ${formatEuro(data.myLastBidCents)}. Submitting again replaces it.`
                 : "You have not submitted a sealed bid yet."
             }
             confirmation={
@@ -470,7 +447,7 @@ export function PortalAuctionDetailPage({
                     description:
                       "Only your latest sealed bid counts. The amount stays hidden until the auction closes.",
                     amountLabel: "Sealed bid",
-                    amountValue: formatEuroFromCents(pendingBidCents),
+                    amountValue: formatEuro(pendingBidCents),
                     detailLabel: "Visibility",
                     detailValue: "Hidden until close",
                     confirmLabel: "Submit sealed bid",
@@ -487,7 +464,7 @@ export function PortalAuctionDetailPage({
             }
           />
         )
-      ) : data.auction.state === "active" ? (
+      ) : auction.state === "active" ? (
         <Alert>
           <AlertTitle>View-only access</AlertTitle>
           <AlertDescription>
@@ -499,7 +476,7 @@ export function PortalAuctionDetailPage({
       ) : (
         <AuctionUnavailableCard
           message={
-            data.auction.state === "scheduled"
+            auction.state === "scheduled"
               ? `Bidding is not open yet. ${closingStatusText}.`
               : "Bidding is closed for this auction."
           }
@@ -507,8 +484,8 @@ export function PortalAuctionDetailPage({
       )}
 
       <AuctionCompetitionSummaryPanel
-        summary={data.auction.competitionSummary}
-        source={data.auction.competitionSummarySource}
+        summary={auction.competitionSummary}
+        source={auction.competitionSummarySource}
       />
 
       <AuctionBidActivityCard
@@ -522,12 +499,12 @@ export function PortalAuctionDetailPage({
         items={bidActivityItems}
         sealedMessage={
           data.myLastBidCents !== undefined
-            ? `Your current sealed bid is ${formatEuroFromCents(data.myLastBidCents)}.`
+            ? `Your current sealed bid is ${formatEuro(data.myLastBidCents)}.`
             : "No sealed bid has been submitted yet."
         }
         unavailableMessage="Bid history is unavailable until bidding opens."
         emptyMessage="No bids yet."
       />
-    </SponsorPageShell>
+    </PortalPageShell>
   )
 }

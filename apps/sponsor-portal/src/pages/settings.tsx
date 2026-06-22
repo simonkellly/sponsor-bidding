@@ -1,156 +1,98 @@
-import { Link } from "@tanstack/react-router"
+import { sponsorPortalApi } from "@si/sponsorship/api/portal"
+import { PortalPageShell, SponsorPageHeader } from "../portal-page-shell"
+import { SponsorPageLoading } from "@si/sponsorship/react/sponsor-ui"
 import { useMutation, useQuery } from "convex/react"
-import { ArrowLeft, BookOpen, LogOut } from "lucide-react"
-import { useState } from "react"
-import type { SubmitEvent } from "react"
+import { ArrowLeft } from "lucide-react"
+import { useEffect, useState, type SubmitEvent } from "react"
 import { toast } from "sonner"
-import { api } from "@/convex/_generated/api"
-import {
-  SponsorPageHeader,
-  SponsorPageShell,
-} from "@/plugins/sponsor/components/sponsor-page-layout"
-import { ThemeToggle } from "@/components/theme-toggle"
-import {
-  SponsorButtonSpinner,
-  SponsorPageLoading,
-} from "@/plugins/sponsor/components/sponsor-ui"
-import { Button } from "@/components/ui/button"
+import { Button } from "@si/ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { useSponsorPortalSignOut } from "@/plugins/sponsor/lib/use-sponsor-portal-sign-out"
-import { useRequireSponsorSession } from "@/plugins/sponsor/lib/sponsor-session-token"
-import { useRetainedQueryResult } from "@/hooks/convex/use-retained-query-result"
+} from "@si/ui/card"
+import { Input } from "@si/ui/input"
+import { Label } from "@si/ui/label"
+import { AppLink } from "../navigation"
 
-function toActionError(error: object, fallback: string): string {
-  if (!(error instanceof Error)) {
-    return fallback
-  }
-  const allowedMessages = new Set([
-    "Sponsor session expired. Please sign in again.",
-    "Display name cannot be empty.",
-  ])
-  if (allowedMessages.has(error.message)) {
-    return error.message
-  }
-  return error.message || fallback
-}
-
-export function PortalSettingsPage() {
-  const { sessionToken, authPending } = useRequireSponsorSession()
-  const onLogout = useSponsorPortalSignOut()
-  const meResult = useQuery(
-    api.plugins.sponsor.portal.auth.me,
-    sessionToken !== null ? { sessionToken } : "skip"
-  )
-  const meState = useRetainedQueryResult(meResult, sessionToken ?? "skip")
-  const me = meState.data
-  const updateDisplayName = useMutation(
-    api.plugins.sponsor.portal.auth.updateDisplayName
-  )
-  const [displayNameOverride, setDisplayNameOverride] = useState<string | null>(
-    null
-  )
-  const [isSavingName, setIsSavingName] = useState(false)
-  const displayName = displayNameOverride ?? me?.sponsor.name ?? ""
-
-  if (authPending || sessionToken === null || meState.isLoading) {
-    return <SponsorPageLoading />
+export function SettingsPage({ sessionToken }: { sessionToken: string }) {
+  const profile = useQuery(sponsorPortalApi.auth.me, { sessionToken })
+  const updateName = useMutation(sponsorPortalApi.auth.updateDisplayName)
+  const [name, setName] = useState("")
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (profile !== undefined && profile !== null) setName(profile.sponsor.name)
+  }, [profile])
+  if (profile === undefined) return <SponsorPageLoading />
+  if (profile === null) {
+    return (
+      <PortalPageShell maxWidthClassName="max-w-2xl">
+        <p className="text-muted-foreground">
+          This sponsor profile is no longer available.
+        </p>
+      </PortalPageShell>
+    )
   }
 
-  const onSaveDisplayName = async (event: SubmitEvent) => {
+  const save = async (event: SubmitEvent) => {
     event.preventDefault()
-    setIsSavingName(true)
+    setBusy(true)
     try {
-      await updateDisplayName({
-        sessionToken,
-        displayName,
-      })
+      await updateName({ sessionToken, displayName: name })
       toast.success("Display name updated.")
-    } catch (caught) {
-      toast.error(
-        caught instanceof Error
-          ? toActionError(caught, "Failed to update display name.")
-          : "Failed to update display name."
-      )
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Update failed.")
     } finally {
-      setIsSavingName(false)
+      setBusy(false)
     }
   }
-
   return (
-    <SponsorPageShell maxWidthClassName="max-w-3xl">
+    <PortalPageShell maxWidthClassName="max-w-2xl">
       <SponsorPageHeader
         title="Settings"
+        subtitle="Manage your sponsor portal profile"
         actions={
-          <>
-            <ThemeToggle />
-            <Button variant="outline" onClick={() => void onLogout()}>
-              <LogOut className="size-4" />
-              Log out
-            </Button>
-          </>
+          <Button asChild variant="outline" size="sm">
+            <AppLink href="/auctions">
+              <ArrowLeft className="size-4" />
+              Back to auctions
+            </AppLink>
+          </Button>
         }
       />
-
-      <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline" size="sm">
-          <Link to="/sponsor/auctions">
-            <ArrowLeft className="size-4" />
-            Back to auctions
-          </Link>
-        </Button>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/sponsor/guide">
-            <BookOpen className="size-4" />
-            Sponsor information
-          </Link>
-        </Button>
-      </div>
-
       <Card>
         <CardHeader>
           <CardTitle>Profile</CardTitle>
-          <CardDescription>Update your sponsor display name.</CardDescription>
+          <CardDescription>
+            Manage the name shown in sponsorship activity.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <form
-            className="space-y-3"
-            onSubmit={(event) => void onSaveDisplayName(event)}
-          >
+          <form className="space-y-4" onSubmit={(event) => void save(event)}>
             <div className="space-y-2">
-              <Label htmlFor="displayName">Display name</Label>
+              <Label htmlFor="name">Display name</Label>
               <Input
-                id="displayName"
-                value={displayName}
+                id="name"
+                value={name}
                 onChange={(event) => {
-                  setDisplayNameOverride(event.target.value)
+                  setName(event.target.value)
                 }}
-                required
-                disabled={isSavingName}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="profile-email">Email</Label>
               <Input
-                id="email"
-                value={me?.contact?.email ?? me?.sponsor.email ?? ""}
-                readOnly
+                id="profile-email"
+                value={profile.contact?.email ?? profile.sponsor.email}
                 disabled
               />
             </div>
-            <Button type="submit" size="sm" disabled={isSavingName}>
-              {isSavingName ? <SponsorButtonSpinner /> : "Save name"}
-            </Button>
+            <Button disabled={busy}>Save changes</Button>
           </form>
         </CardContent>
       </Card>
-    </SponsorPageShell>
+    </PortalPageShell>
   )
 }
