@@ -158,6 +158,20 @@ export const EMAIL_ENV_SETUP = [
     description: "From address for sponsorship emails.",
     defaultValue: "Sponsorship Test <sponsorship@speedcubingireland.com>",
   },
+  {
+    key: "SPONSOR_ORGANISATION_NAME",
+    group: "Email",
+    kind: "prompt",
+    description: "Organisation name used in sponsorship email templates.",
+    defaultValue: "Speedcubing Ireland",
+  },
+  {
+    key: "SPONSOR_SUPPORT_EMAIL",
+    group: "Email",
+    kind: "prompt",
+    description: "Support email used in sponsorship lifecycle emails.",
+    defaultValue: "sponsors@speedcubingireland.com",
+  },
 ] as const satisfies readonly EnvSetupSpec[]
 
 export const REQUIRED_ENV_SETUP = [

@@ -1,5 +1,6 @@
 import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
+import { runQuiet, shellErrorMessage } from "./shell.ts"
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 
@@ -16,7 +17,8 @@ export async function convexRun<T>(
   )
   const prod =
     process.env.CONVEX_PROD === "1" || process.env.CONVEX_PROD === "true"
-  const proc = Bun.spawn(
+
+  const { stdout, stderr, exitCode } = await runQuiet(
     [
       "bunx",
       "convex",
@@ -25,17 +27,13 @@ export async function convexRun<T>(
       functionPath,
       JSON.stringify(filteredArgs),
     ],
-    { cwd: repoRoot, stdout: "pipe", stderr: "pipe" }
+    { cwd: repoRoot }
   )
-  const [stdout, stderr] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-  ])
-  if ((await proc.exited) !== 0) {
-    const stderrMessage = stderr.trim()
-    const stdoutMessage = stdout.trim()
-    throw new Error(stderrMessage !== "" ? stderrMessage : stdoutMessage)
+
+  if (exitCode !== 0) {
+    throw new Error(shellErrorMessage(stdout, stderr))
   }
+
   // oxlint-disable-next-line typescript/consistent-type-assertions -- convex run stdout
   return JSON.parse(stdout.trim()) as T
 }

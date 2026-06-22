@@ -22,6 +22,8 @@
   },
   "include": [
     "**/*.ts",
+    "../apps/sponsor-portal/vite.config.ts",
+    "../apps/standalone-sponsor/vite.config.ts",
     "../convex/envConfig.ts",
     "../convex/plugins/canva/definition.ts",
     "../convex/plugins/discord/definition.ts",

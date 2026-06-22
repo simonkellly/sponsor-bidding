@@ -7,9 +7,11 @@ import { WCA_DEFINITION } from "../../convex/plugins/wca/definition.ts"
 import {
   buildWizardEnvSpecs,
   generateEnvValues,
+  parseConvexEnv,
   parseConvexEnvList,
   planEnvChanges,
   renderDryRunPlan,
+  resolveNonInteractiveEnvInputs,
   updateDotenvContent,
   validateEnvValue,
 } from "./set-convex-env.ts"
@@ -115,6 +117,15 @@ describe("Convex env planning", () => {
     expect(keys).toEqual(new Set(["AUTH_GOOGLE_ID", "JWT_PRIVATE_KEY"]))
   })
 
+  test("parses values without splitting values that contain equals signs", () => {
+    expect(parseConvexEnv("TOKEN=abc=def\nEMPTY=\n")).toEqual(
+      new Map([
+        ["TOKEN", "abc=def"],
+        ["EMPTY", ""],
+      ])
+    )
+  })
+
   test("keeps existing keys unless forced or explicitly replaced", () => {
     const specs = buildWizardEnvSpecs().filter((spec) =>
       ["AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET", "CLI_AUTH_TOKEN"].includes(
@@ -154,6 +165,31 @@ describe("Convex env planning", () => {
         providedKeys: new Set(),
       })
     ).toEqual([])
+  })
+
+  test("resolves non-interactive inputs from env, defaults, and generators", () => {
+    const specs = buildWizardEnvSpecs({ CLI_AUTH_TOKEN: "generated" }).filter(
+      (spec) =>
+        ["CLI_AUTH_TOKEN", "SITE_URL", "AUTH_GOOGLE_ID"].includes(spec.key)
+    )
+    const resolved = resolveNonInteractiveEnvInputs(specs, new Set(), {
+      AUTH_GOOGLE_ID: "client-id",
+    })
+
+    expect(resolved.missing).toEqual([])
+    expect(resolved.values.get("CLI_AUTH_TOKEN")).toBe("generated")
+    expect(resolved.values.get("SITE_URL")).toBe("http://localhost:5173")
+    expect(resolved.values.get("AUTH_GOOGLE_ID")).toBe("client-id")
+  })
+
+  test("reports all missing required non-interactive inputs", () => {
+    const specs = buildWizardEnvSpecs().filter((spec) =>
+      ["AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET"].includes(spec.key)
+    )
+
+    expect(
+      resolveNonInteractiveEnvInputs(specs, new Set(), {}).missing
+    ).toEqual(["AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET"])
   })
 })
 

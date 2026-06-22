@@ -1,8 +1,8 @@
 import { convexRun } from "./convex-run.ts"
+import { runQuiet } from "./shell.ts"
 
 interface OAuthAuthResponse {
   url: string
-  state?: string
 }
 
 interface OAuthExchangeResponse {
@@ -21,6 +21,7 @@ export interface CliOAuthConfig {
 }
 
 const HTML_HEADERS = { "Content-Type": "text/html; charset=utf-8" } as const
+const OAUTH_TIMEOUT_MS = 5 * 60 * 1000
 
 function openBrowser(url: string) {
   const cmd =
@@ -29,7 +30,7 @@ function openBrowser(url: string) {
       : process.platform === "win32"
         ? ["cmd", "/c", "start", "", url]
         : ["xdg-open", url]
-  Bun.spawn({ cmd, stdout: "ignore", stderr: "ignore" })
+  void runQuiet(cmd, { cwd: process.cwd() })
 }
 
 function htmlPage(title: string, body: string) {
@@ -46,7 +47,21 @@ function htmlOk(heading: string) {
 function htmlErr(message: string) {
   return htmlPage(
     "Error",
-    `<h1>Linking failed</h1><p style="color:red">${message.replace(/</g, "&lt;")}</p><p>You can close this tab and try again in the terminal.</p>`
+    `<h1>Linking failed</h1><p style="color:red">${escapeHtml(message)}</p><p>You can close this tab and try again in the terminal.</p>`
+  )
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character] ?? character
   )
 }
 
@@ -108,6 +123,17 @@ export async function runCliOAuth(pluginId: string): Promise<void> {
   if (!allowedHosts.has(redirectHost)) {
     throw new Error(`Unsafe redirect host '${redirectHost}'.`)
   }
+  const redirectPort =
+    redirectUrl.port === ""
+      ? redirectUrl.protocol === "https:"
+        ? 443
+        : 80
+      : Number(redirectUrl.port)
+  if (redirectPort !== cfg.port) {
+    throw new Error(
+      `OAuth redirect port ${String(redirectPort)} does not match configured listener port ${String(cfg.port)}.`
+    )
+  }
 
   const pkce = cfg.usePkce === true ? await generatePkce() : null
   const requestedState = cfg.useState === true ? crypto.randomUUID() : undefined
@@ -125,12 +151,16 @@ export async function runCliOAuth(pluginId: string): Promise<void> {
     process.exit(1)
   }
 
-  const expectedState =
-    cfg.useState === true ? (auth.state ?? requestedState) : undefined
+  const expectedState = cfg.useState === true ? requestedState : undefined
 
   let resolveExchange!: (result: OAuthExchangeResponse) => void
+  let settled = false
   const exchangeDone = new Promise<OAuthExchangeResponse>((resolve) => {
-    resolveExchange = resolve
+    resolveExchange = (result) => {
+      if (settled) return
+      settled = true
+      resolve(result)
+    }
   })
 
   const server = Bun.serve({
@@ -138,6 +168,19 @@ export async function runCliOAuth(pluginId: string): Promise<void> {
     port: cfg.port,
     async fetch(req) {
       const url = new URL(req.url)
+      if (req.method !== "GET" || url.pathname !== redirectUrl.pathname) {
+        return new Response("Not found", { status: 404 })
+      }
+      const providerError = url.searchParams.get("error")
+      if (providerError !== null) {
+        const description = url.searchParams.get("error_description")
+        const message = description ?? providerError
+        resolveExchange({ success: false, error: message })
+        return new Response(htmlErr(message), {
+          headers: HTML_HEADERS,
+          status: 400,
+        })
+      }
       const code = url.searchParams.get("code")
       if (code === null || code === "") {
         return new Response("Missing code", { status: 400 })
@@ -187,7 +230,11 @@ export async function runCliOAuth(pluginId: string): Promise<void> {
 
   console.log(`Opening browser for ${cfg.providerDisplayName} sign-in...\n`)
   openBrowser(auth.url)
+  const timeout = setTimeout(() => {
+    resolveExchange({ success: false, error: "OAuth authorization timed out." })
+  }, OAUTH_TIMEOUT_MS)
   const result = await exchangeDone
+  clearTimeout(timeout)
   await server.stop()
 
   if (result.success) {

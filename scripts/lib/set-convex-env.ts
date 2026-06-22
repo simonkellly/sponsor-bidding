@@ -21,6 +21,11 @@ export interface EnvChangePlanEntry {
   action: "set" | "skip-existing"
 }
 
+export interface ResolvedEnvInputs {
+  readonly values: Map<string, string>
+  readonly missing: string[]
+}
+
 interface RsaPublicJwk {
   kty?: string
   n?: string
@@ -124,11 +129,18 @@ export function buildWizardEnvSpecs(
 }
 
 export function parseConvexEnvList(output: string): Set<string> {
-  const keys = output
-    .split(/\r?\n/)
-    .map((line) => /^([A-Z0-9_]+)=/.exec(line.trim())?.[1])
-    .filter((key): key is string => key !== undefined)
-  return new Set(keys)
+  return new Set(parseConvexEnv(output).keys())
+}
+
+export function parseConvexEnv(output: string): Map<string, string> {
+  const values = new Map<string, string>()
+  for (const line of output.split(/\r?\n/)) {
+    const match = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim())
+    if (match?.[1] !== undefined && match[2] !== undefined) {
+      values.set(match[1], match[2])
+    }
+  }
+  return values
 }
 
 export function planEnvChanges(
@@ -161,6 +173,31 @@ export function planEnvChanges(
       },
     ]
   })
+}
+
+export function resolveNonInteractiveEnvInputs(
+  specs: readonly EnvSpec[],
+  existingKeys: ReadonlySet<string>,
+  env: Readonly<Record<string, string | undefined>>,
+  force = false
+): ResolvedEnvInputs {
+  const values = new Map<string, string>()
+  const missing: string[] = []
+  for (const spec of specs) {
+    if (existingKeys.has(spec.key) && !force) continue
+    const value =
+      spec.kind === "generated"
+        ? spec.generatedValue
+        : (env[spec.key] ?? spec.defaultValue)
+    if (value === undefined || value.trim() === "") {
+      if (spec.optional !== true) missing.push(spec.key)
+      continue
+    }
+    const validationError = validateEnvValue(spec, value)
+    if (validationError !== null) throw new Error(validationError)
+    values.set(spec.key, value)
+  }
+  return { values, missing }
 }
 
 export function validateEnvValue(spec: EnvSpec, value: string): string | null {

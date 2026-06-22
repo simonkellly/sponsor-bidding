@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+*.tsbuildinfo
 
 # Editor directories and files
 .vscode/*
@@ -26,3 +27,9 @@ dist-ssr
 .tanstack/
 .vercel
 .env*
+!.env.example
+!.env.*.example
+!.env.hq
+!.env.standalone
+!.env.test.example
+.si-dev/
