@@ -121,15 +121,15 @@ function validEmail(value: string): string {
 export function createSponsorAdminApi<DM extends GenericDataModel>(
   deps: SponsorAdminApiDeps<DM>
 ) {
-  const { query, mutation, auth, competitions } = deps
-  // The component groups admin functions by entity; flatten them into one
-  // lookup so each handler can reference `admin.<fn>` directly.
-  const admin = {
-    ...deps.sponsorship.admin.sponsors,
-    ...deps.sponsorship.admin.contacts,
-    ...deps.sponsorship.admin.auctions,
-    ...deps.sponsorship.admin.competitions,
-  }
+  const { query, mutation, auth, competitions: competitionAdapter } = deps
+  // Component API references are lazy proxies and must not be object-spread.
+  // Keep their generated namespaces intact so references resolve at runtime.
+  const {
+    sponsors,
+    contacts: sponsorContacts,
+    auctions,
+    competitions: competitionAdmin,
+  } = deps.sponsorship.admin
 
   // --- Sponsors -------------------------------------------------------------
 
@@ -138,7 +138,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.array(sponsorAdminView),
     handler: async (ctx) => {
       await auth.actorKey(ctx)
-      return await ctx.runQuery(admin.listSponsors, {})
+      return await ctx.runQuery(sponsors.listSponsors, {})
     },
   })
 
@@ -147,7 +147,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.string(),
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      return await ctx.runMutation(admin.createSponsor, { ...a, actorKey })
+      return await ctx.runMutation(sponsors.createSponsor, { ...a, actorKey })
     },
   })
 
@@ -157,11 +157,11 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
       const [sponsor, contacts] = await Promise.all([
-        ctx.runQuery(admin.getSponsor, { sponsorId: a.sponsorId }),
-        ctx.runQuery(admin.listContacts, { sponsorId: a.sponsorId }),
+        ctx.runQuery(sponsors.getSponsor, { sponsorId: a.sponsorId }),
+        ctx.runQuery(sponsorContacts.listContacts, { sponsorId: a.sponsorId }),
       ])
       if (sponsor === null) notFound("Sponsor not found.")
-      await ctx.runMutation(admin.updateSponsor, { ...a, actorKey })
+      await ctx.runMutation(sponsors.updateSponsor, { ...a, actorKey })
       const authUserIds = new Set(
         [
           sponsor.authUserId,
@@ -199,7 +199,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.object({ sentTo: v.string() }),
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      const primary = await ctx.runMutation(admin.ensurePrimaryContact, {
+      const primary = await ctx.runMutation(sponsors.ensurePrimaryContact, {
         actorKey,
         sponsorId: a.sponsorId,
       })
@@ -212,7 +212,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
         email: primary.email,
         name: primary.name,
       })
-      return await ctx.runMutation(admin.sendAccessEmail, {
+      return await ctx.runMutation(sponsors.sendAccessEmail, {
         actorKey,
         sponsorId: a.sponsorId,
         authUserId,
@@ -226,8 +226,8 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     handler: async (ctx, a) => {
       await auth.actorKey(ctx)
       const [sponsor, contacts] = await Promise.all([
-        ctx.runQuery(admin.getSponsor, { sponsorId: a.sponsorId }),
-        ctx.runQuery(admin.listContacts, { sponsorId: a.sponsorId }),
+        ctx.runQuery(sponsors.getSponsor, { sponsorId: a.sponsorId }),
+        ctx.runQuery(sponsorContacts.listContacts, { sponsorId: a.sponsorId }),
       ])
       if (sponsor === null) return null
       const authUserIds = new Set(
@@ -252,7 +252,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.array(contactAdminView),
     handler: async (ctx, a) => {
       await auth.actorKey(ctx)
-      return await ctx.runQuery(admin.listContacts, a)
+      return await ctx.runQuery(sponsorContacts.listContacts, a)
     },
   })
 
@@ -265,7 +265,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
       const authUserId = a.portalAccess
         ? await auth.ensureAuthUser(ctx, { email, name: a.name })
         : undefined
-      const contactId = await ctx.runMutation(admin.createContact, {
+      const contactId = await ctx.runMutation(sponsorContacts.createContact, {
         ...a,
         email,
         authUserId,
@@ -283,7 +283,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.null(),
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      const contact = await ctx.runQuery(admin.getContact, {
+      const contact = await ctx.runQuery(sponsorContacts.getContact, {
         contactId: a.contactId,
       })
       if (contact === null) notFound("Contact not found.")
@@ -295,7 +295,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
               name: a.name ?? contact.name,
             })
           : undefined
-      await ctx.runMutation(admin.updateContact, {
+      await ctx.runMutation(sponsorContacts.updateContact, {
         ...a,
         ...(a.email === undefined ? {} : { email }),
         authUserId,
@@ -325,7 +325,10 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.null(),
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      return await ctx.runMutation(admin.setPrimaryContact, { ...a, actorKey })
+      return await ctx.runMutation(sponsorContacts.setPrimaryContact, {
+        ...a,
+        actorKey,
+      })
     },
   })
 
@@ -334,7 +337,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.object({ sentTo: v.string() }),
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      const contact = await ctx.runQuery(admin.getContact, {
+      const contact = await ctx.runQuery(sponsorContacts.getContact, {
         contactId: a.contactId,
       })
       if (contact === null) notFound("Contact not found.")
@@ -347,7 +350,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
         email: contact.email,
         name: contact.name,
       })
-      return await ctx.runMutation(admin.sendContactAccessEmail, {
+      return await ctx.runMutation(sponsorContacts.sendContactAccessEmail, {
         actorKey,
         contactId: a.contactId,
         authUserId,
@@ -360,7 +363,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.null(),
     handler: async (ctx, a) => {
       await auth.actorKey(ctx)
-      const contact = await ctx.runQuery(admin.getContact, {
+      const contact = await ctx.runQuery(sponsorContacts.getContact, {
         contactId: a.contactId,
       })
       if (contact === null) notFound("Contact not found.")
@@ -378,7 +381,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.array(auctionAdminView),
     handler: async (ctx) => {
       await auth.actorKey(ctx)
-      return await ctx.runQuery(admin.listAuctions, {})
+      return await ctx.runQuery(auctions.listAuctions, {})
     },
   })
 
@@ -387,7 +390,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.union(auctionDetailAdminView, v.null()),
     handler: async (ctx, a) => {
       await auth.actorKey(ctx)
-      return await ctx.runQuery(admin.getAuction, a)
+      return await ctx.runQuery(auctions.getAuction, a)
     },
   })
 
@@ -396,16 +399,16 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.string(),
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      const snapshot = await competitions.auctionSnapshot(ctx, {
+      const snapshot = await competitionAdapter.auctionSnapshot(ctx, {
         competitionKey: a.competitionKey,
         competitionSnapshot: a.competitionSnapshot,
       })
-      const auctionId = await ctx.runMutation(admin.createAuction, {
+      const auctionId = await ctx.runMutation(auctions.createAuction, {
         ...a,
         competitionSnapshot: snapshot,
         actorKey,
       })
-      await competitions.onAuctionCreated?.(ctx, auctionId)
+      await competitionAdapter.onAuctionCreated?.(ctx, auctionId)
       return auctionId
     },
   })
@@ -415,7 +418,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.null(),
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      await ctx.runMutation(admin.updateAuction, { ...a, actorKey })
+      await ctx.runMutation(auctions.updateAuction, { ...a, actorKey })
       return null
     },
   })
@@ -425,7 +428,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.union(v.literal("scheduled"), v.literal("active")),
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      return await ctx.runMutation(admin.publishAuction, { ...a, actorKey })
+      return await ctx.runMutation(auctions.publishAuction, { ...a, actorKey })
     },
   })
 
@@ -434,7 +437,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: auctionCloseResultView,
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      return await ctx.runMutation(admin.closeAuction, { ...a, actorKey })
+      return await ctx.runMutation(auctions.closeAuction, { ...a, actorKey })
     },
   })
 
@@ -443,7 +446,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.null(),
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      return await ctx.runMutation(admin.removeAuction, { ...a, actorKey })
+      return await ctx.runMutation(auctions.removeAuction, { ...a, actorKey })
     },
   })
 
@@ -454,7 +457,10 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: competitionSponsorshipStatusView,
     handler: async (ctx, a) => {
       await auth.actorKey(ctx)
-      return await ctx.runQuery(admin.getCompetitionSponsorshipStatus, a)
+      return await ctx.runQuery(
+        competitionAdmin.getCompetitionSponsorshipStatus,
+        a
+      )
     },
   })
 
@@ -467,7 +473,7 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
       await auth.actorKey(ctx)
       return await Promise.all(
         a.competitionKeys.map((competitionKey) =>
-          ctx.runQuery(admin.getCompetitionSponsorshipStatus, {
+          ctx.runQuery(competitionAdmin.getCompetitionSponsorshipStatus, {
             competitionKey,
           })
         )
@@ -480,17 +486,20 @@ export function createSponsorAdminApi<DM extends GenericDataModel>(
     returns: v.null(),
     handler: async (ctx, a) => {
       const actorKey = await auth.actorKey(ctx)
-      const snapshot = await competitions.overrideSnapshot(ctx, {
+      const snapshot = await competitionAdapter.overrideSnapshot(ctx, {
         competitionKey: a.competitionKey,
         snapshot: a.snapshot,
       })
-      return await ctx.runMutation(admin.setCompetitionSponsorshipOverride, {
-        actorKey,
-        competitionKey: a.competitionKey,
-        status: a.status,
-        sponsorId: a.sponsorId,
-        snapshot,
-      })
+      return await ctx.runMutation(
+        competitionAdmin.setCompetitionSponsorshipOverride,
+        {
+          actorKey,
+          competitionKey: a.competitionKey,
+          status: a.status,
+          sponsorId: a.sponsorId,
+          snapshot,
+        }
+      )
     },
   })
 

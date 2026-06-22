@@ -1,76 +1,48 @@
-import { ConvexError, v } from "convex/values"
+import { v } from "convex/values"
+import { components } from "@/convex/_generated/api"
 import { mutation, query } from "@/convex/_generated/server"
-import { requireCompetitionForRead } from "@/convex/competitions/access"
-import { scheduleNotificationEvent } from "@/convex/notifications/events"
-import type { Id } from "@/convex/_generated/dataModel"
-import type { QueryCtx } from "@/convex/_generated/server"
 import {
   canAccessSponsorPortalAdminForUser,
   requireSponsorPortalAdmin,
 } from "@/convex/permissions/principal"
-import {
-  findWinningClosedAuction,
-  isCompetitionSponsorManualOverride,
-  resolveCompetitionSponsorPropertyStatus,
-} from "@/convex/plugins/sponsor/lib/competitionSponsorStatus"
-import {
-  getCompetitionSponsorOverride,
-  upsertCompetitionSponsorOverride,
-} from "@/convex/plugins/sponsor/lib/competitionSponsorOverrides"
-import { competitionSponsorPropertyStatus } from "@/convex/plugins/sponsor/lib/validators"
+import { requireCompetitionForRead } from "@/convex/competitions/access"
+import { actorKeyForUser } from "./actorKey"
+import { buildHostSnapshot } from "./competitionSnapshot"
 
-async function sponsorName(
-  ctx: QueryCtx,
-  sponsorId: Id<"sponsors">
-): Promise<string | undefined> {
-  const sponsor = await ctx.db.get("sponsors", sponsorId)
-  return sponsor?.name
-}
+const sponsorPropertyStatus = v.union(
+  v.literal("not_offered"),
+  v.literal("bidding"),
+  v.literal("none"),
+  v.literal("sponsor")
+)
 
 export const getForCompetition = query({
   args: { competitionId: v.id("competitions") },
+  returns: v.object({
+    status: sponsorPropertyStatus,
+    isManualOverride: v.boolean(),
+    winnerSponsorId: v.optional(v.string()),
+    winnerSponsorName: v.optional(v.string()),
+    settlementAmountCents: v.optional(v.number()),
+  }),
   handler: async (ctx, args) => {
     const { principal } = await requireCompetitionForRead(
       ctx,
       args.competitionId
     )
     const canManageSponsor = canAccessSponsorPortalAdminForUser(principal)
-
-    const override = await getCompetitionSponsorOverride(
-      ctx,
-      args.competitionId
+    const status = await ctx.runQuery(
+      components.sponsorship.admin.competitions.getCompetitionSponsorshipStatus,
+      { competitionKey: String(args.competitionId) }
     )
-    const isManualOverride = isCompetitionSponsorManualOverride(override)
-    const auctions = await ctx.db
-      .query("sponsorshipAuctions")
-      .withIndex("by_competition", (q) =>
-        q.eq("competitionId", args.competitionId)
-      )
-      .collect()
-
-    const status = resolveCompetitionSponsorPropertyStatus({
-      override,
-      auctions,
-    })
-
-    const winnerSponsorId = isManualOverride
-      ? override?.manualSponsorId
-      : findWinningClosedAuction(auctions)?.winnerSponsorId
-
-    const winningAuction = isManualOverride
-      ? undefined
-      : findWinningClosedAuction(auctions)
-
+    const isManualOverride = status.source === "manual"
     return {
-      status,
+      status: status.status,
       isManualOverride: canManageSponsor && isManualOverride,
-      winnerSponsorId: canManageSponsor ? winnerSponsorId : undefined,
-      winnerSponsorName:
-        winnerSponsorId !== undefined
-          ? await sponsorName(ctx, winnerSponsorId)
-          : undefined,
+      winnerSponsorId: canManageSponsor ? status.sponsorId : undefined,
+      winnerSponsorName: canManageSponsor ? status.sponsorName : undefined,
       settlementAmountCents: canManageSponsor
-        ? winningAuction?.settlementAmountCents
+        ? status.settlementAmountCents
         : undefined,
     }
   },
@@ -79,58 +51,25 @@ export const getForCompetition = query({
 export const setManualOverride = mutation({
   args: {
     competitionId: v.id("competitions"),
-    status: v.optional(v.union(competitionSponsorPropertyStatus, v.null())),
-    manualSponsorId: v.optional(v.union(v.id("sponsors"), v.null())),
+    status: v.union(sponsorPropertyStatus, v.null()),
+    manualSponsorId: v.union(v.string(), v.null()),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
-    const actorId = await requireSponsorPortalAdmin(ctx)
+    const userId = await requireSponsorPortalAdmin(ctx)
     const competition = await ctx.db.get("competitions", args.competitionId)
-    if (competition === null) {
-      throw new ConvexError({
-        code: "NOT_FOUND",
-        message: "Competition not found",
-      })
-    }
-
-    const existing = await getCompetitionSponsorOverride(
-      ctx,
-      args.competitionId
+    await ctx.runMutation(
+      components.sponsorship.admin.competitions
+        .setCompetitionSponsorshipOverride,
+      {
+        actorKey: actorKeyForUser(userId),
+        competitionKey: String(args.competitionId),
+        status: args.status,
+        sponsorId: args.manualSponsorId ?? undefined,
+        snapshot:
+          competition === null ? undefined : buildHostSnapshot(competition),
+      }
     )
-    const manualSponsorPropertyStatus =
-      args.status !== undefined
-        ? (args.status ?? undefined)
-        : existing?.manualSponsorPropertyStatus
-    const manualSponsorId =
-      args.manualSponsorId !== undefined
-        ? (args.manualSponsorId ?? undefined)
-        : existing?.manualSponsorId
-    const sponsorChanged =
-      args.manualSponsorId !== undefined &&
-      existing?.manualSponsorId !== manualSponsorId
-    const statusChanged =
-      args.status !== undefined &&
-      existing?.manualSponsorPropertyStatus !== manualSponsorPropertyStatus
-
-    if (!sponsorChanged && !statusChanged) {
-      return null
-    }
-
-    await upsertCompetitionSponsorOverride(ctx, {
-      competitionId: args.competitionId,
-      manualSponsorPropertyStatus,
-      manualSponsorId,
-      updatedById: actorId,
-    })
-    const sponsor =
-      args.manualSponsorId !== undefined && args.manualSponsorId !== null
-        ? await ctx.db.get("sponsors", args.manualSponsorId)
-        : null
-    await scheduleNotificationEvent(ctx, {
-      kind: "sponsorSet",
-      competitionId: args.competitionId,
-      actorId,
-      sponsorName: sponsor?.name ?? null,
-    })
     return null
   },
 })

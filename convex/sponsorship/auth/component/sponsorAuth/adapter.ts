@@ -1,14 +1,24 @@
-import { createApi } from "@convex-dev/better-auth"
 import type { GenericCtx } from "@convex-dev/better-auth/utils"
 import type { DataModel } from "@/convex/_generated/dataModel"
+import schema from "@si/sponsorship/auth/schema"
 import {
+  createSponsorAuthAdapterApi,
   createSponsorAuthOptions,
   SPONSOR_AUTH_ANALYSIS_CONFIG,
-} from "../../server"
-import schema from "./schema"
+} from "@si/sponsorship/server/sponsor-auth"
+import { sponsorAuthComponent } from "../../server"
 
-function createSponsorAuthAnalysisOptions(ctx: GenericCtx<DataModel>) {
-  return createSponsorAuthOptions(ctx, SPONSOR_AUTH_ANALYSIS_CONFIG)
+function noopDeliverOtp() {
+  return Promise.resolve()
+}
+
+function sponsorAuthAnalysisOptions(ctx: GenericCtx<DataModel>) {
+  return createSponsorAuthOptions({
+    ctx,
+    config: SPONSOR_AUTH_ANALYSIS_CONFIG,
+    database: sponsorAuthComponent.adapter(ctx),
+    deliverOtp: noopDeliverOtp,
+  })
 }
 
 export const {
@@ -19,4 +29,4 @@ export const {
   updateMany,
   deleteOne,
   deleteMany,
-} = createApi(schema, createSponsorAuthAnalysisOptions)
+} = createSponsorAuthAdapterApi(schema, sponsorAuthAnalysisOptions)

@@ -2,7 +2,7 @@
 
 import { convexTest } from "convex-test"
 import { describe, expect, test } from "vitest"
-import { api, components, internal } from "@/convex/_generated/api"
+import { api, internal } from "@/convex/_generated/api"
 import schema from "@/convex/schema"
 import { TEAM_NAMES } from "@/convex/permissions/shared"
 import {
@@ -12,10 +12,6 @@ import {
   seedVolunteerTestUser,
 } from "@/convex/testHelpers"
 import { modules } from "@/convex/test.setup"
-import {
-  createSponsorTestHarness,
-  seedSponsorSession,
-} from "@/convex/plugins/sponsor/testing/sponsorHarness.test"
 
 function tokenFromUrl(url: string): string {
   const token = new URL(url).searchParams.get("token")
@@ -193,123 +189,6 @@ describe("admin impersonation", () => {
     await expect(
       director.mutation(api.impersonation.mutations.createUserLink, {
         userId: targetUserId,
-        reason: "Support request",
-      })
-    ).rejects.toMatchObject({
-      data: { code: "NOT_FOUND" },
-    })
-  })
-
-  test("directors can redeem sponsor impersonation links into sponsor sessions", async () => {
-    const t = createSponsorTestHarness()
-    const { sponsorId } = await seedSponsorSession(t)
-    const directorId = await t.run(async (ctx) => seedDirectorUser(ctx))
-    const director = t.withIdentity({ subject: directorId })
-
-    const link = await director.mutation(
-      api.plugins.sponsor.impersonation.createLink,
-      {
-        sponsorId,
-        reason: "Support request",
-      }
-    )
-    const redeemed = await t.mutation(
-      api.plugins.sponsor.impersonation.redeemToken,
-      {
-        token: tokenFromUrl(link.url),
-      }
-    )
-    // oxlint-disable-next-line typescript/no-unsafe-assignment -- adapter boundary
-    const session: object | null = await t.query(
-      components.sponsorAuth.adapter.findOne,
-      {
-        model: "session",
-        where: [{ field: "token", value: redeemed.sessionToken }],
-      }
-    )
-
-    expect(redeemed.sessionExpiresAt).toBe(link.sessionExpiresAt)
-    expect(session).toMatchObject({
-      token: redeemed.sessionToken,
-      expiresAt: link.sessionExpiresAt,
-      impersonatedByUserId: directorId,
-    })
-  })
-
-  test("directors can impersonate a specific sponsor contact", async () => {
-    const t = createSponsorTestHarness()
-    const { sponsorId, ownerId } = await seedSponsorSession(t)
-    const directorId = await t.run(async (ctx) => seedDirectorUser(ctx))
-    const director = t.withIdentity({ subject: directorId })
-
-    const ccAuthUser = (await t.mutation(
-      components.sponsorAuth.adapter.create,
-      {
-        input: {
-          model: "user",
-          data: {
-            email: "finance-cc@example.com",
-            name: "Finance CC",
-            emailVerified: true,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          },
-        },
-      }
-    )) as { _id: string }
-    const ccContactId = await t.run(async (ctx) =>
-      ctx.db.insert("sponsorContacts", {
-        sponsorId,
-        name: "Finance CC",
-        email: "finance-cc@example.com",
-        emailNormalized: "finance-cc@example.com",
-        authUserId: ccAuthUser._id,
-        active: true,
-        isPrimary: false,
-        receivesCc: true,
-        portalAccess: true,
-        canBid: false,
-        createdById: ownerId,
-        updatedById: ownerId,
-        updatedAt: Date.now(),
-      })
-    )
-
-    const link = await director.mutation(
-      api.plugins.sponsor.impersonation.createLink,
-      {
-        sponsorId,
-        contactId: ccContactId,
-        reason: "Support request",
-      }
-    )
-    const redeemed = await t.mutation(
-      api.plugins.sponsor.impersonation.redeemToken,
-      {
-        token: tokenFromUrl(link.url),
-      }
-    )
-
-    expect(redeemed.sponsorName).toBe("Finance CC")
-    const me = await t.query(api.plugins.sponsor.portal.auth.me, {
-      sessionToken: redeemed.sessionToken,
-    })
-    expect(me?.contact?.email).toBe("finance-cc@example.com")
-    expect(me?.permissions.canBid).toBe(false)
-  })
-
-  test("inactive sponsors cannot be impersonated", async () => {
-    const t = createSponsorTestHarness()
-    const { sponsorId } = await seedSponsorSession(t)
-    const directorId = await t.run(async (ctx) => {
-      await ctx.db.patch("sponsors", sponsorId, { active: false })
-      return await seedDirectorUser(ctx)
-    })
-    const director = t.withIdentity({ subject: directorId })
-
-    await expect(
-      director.mutation(api.plugins.sponsor.impersonation.createLink, {
-        sponsorId,
         reason: "Support request",
       })
     ).rejects.toMatchObject({

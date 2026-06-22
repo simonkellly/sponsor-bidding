@@ -1,24 +1,35 @@
 import { query, mutation } from "@/convex/_generated/server"
-import { api } from "@/convex/_generated/api"
-import { v } from "convex/values"
+import { api, components } from "@/convex/_generated/api"
+import { v, type Infer } from "convex/values"
 import type { ImpersonationLinkResult } from "@/convex/impersonation/validators"
-import type {
-  SponsorContactForUI,
-  SponsorForUI,
-} from "@/convex/plugins/sponsor/lib/validators"
+import {
+  contactAdminView,
+  sponsorAdminView,
+} from "@si/sponsorship/component/validators"
+import { requireDirector } from "@/convex/permissions/principal"
+
+type ManagerSponsor = Infer<typeof sponsorAdminView>
+type ManagerContact = Infer<typeof contactAdminView>
 
 export const listSponsors = query({
   args: {},
-  handler: async (ctx): Promise<SponsorForUI[]> => {
-    return await ctx.runQuery(api.plugins.sponsor.admin.sponsors.list, {})
+  returns: v.array(sponsorAdminView),
+  handler: async (ctx): Promise<ManagerSponsor[]> => {
+    await requireDirector(ctx)
+    return await ctx.runQuery(
+      components.sponsorship.admin.sponsors.listSponsors,
+      {}
+    )
   },
 })
 
 export const listContactsBySponsor = query({
-  args: { sponsorId: v.id("sponsors") },
-  handler: async (ctx, args): Promise<SponsorContactForUI[]> => {
+  args: { sponsorId: v.string() },
+  returns: v.array(contactAdminView),
+  handler: async (ctx, args): Promise<ManagerContact[]> => {
+    await requireDirector(ctx)
     return await ctx.runQuery(
-      api.plugins.sponsor.admin.contacts.listBySponsor,
+      components.sponsorship.admin.contacts.listContacts,
       args
     )
   },
@@ -26,12 +37,12 @@ export const listContactsBySponsor = query({
 
 export const createLink = mutation({
   args: {
-    sponsorId: v.id("sponsors"),
-    contactId: v.optional(v.id("sponsorContacts")),
+    sponsorId: v.string(),
+    contactId: v.optional(v.string()),
     reason: v.string(),
   },
   handler: async (ctx, args): Promise<ImpersonationLinkResult> => {
-    return await ctx.runMutation(api.plugins.sponsor.impersonation.createLink, {
+    return await ctx.runMutation(api.sponsorship.impersonation.createLink, {
       sponsorId: args.sponsorId,
       contactId: args.contactId,
       reason: args.reason,

@@ -14,9 +14,10 @@ export const impersonationTarget = v.union(
   }),
   v.object({
     type: v.literal("sponsor"),
-    sponsorId: v.id("sponsors"),
+    // Component-owned identifiers (opaque strings), not HQ table ids.
+    sponsorId: v.string(),
     sponsorAuthUserId: v.string(),
-    contactId: v.optional(v.id("sponsorContacts")),
+    contactId: v.optional(v.string()),
   })
 )
 

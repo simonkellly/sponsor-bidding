@@ -10,17 +10,24 @@ crons.cron(
   {}
 )
 
-crons.cron(
-  "project workflow daily scan 08:15 UTC",
-  "15 8 * * *",
-  internal.projectWorkflows.mutations.queueDailyRuns,
+crons.interval(
+  "shared sponsorship component email outbox",
+  { minutes: 1 },
+  internal.sponsorship.emailDispatch.run,
+  {}
+)
+
+crons.interval(
+  "repair shared sponsorship schedules",
+  { minutes: 15 },
+  internal.sponsorship.emailDispatch.repairSchedules,
   {}
 )
 
 crons.cron(
-  "sponsor auction schedule + email repair",
-  "*/15 * * * *",
-  internal.plugins.sponsor.admin.auctions.lifecycle.repairSchedules,
+  "project workflow daily scan 08:15 UTC",
+  "15 8 * * *",
+  internal.projectWorkflows.mutations.queueDailyRuns,
   {}
 )
 

@@ -2,7 +2,8 @@ import { defineApp } from "convex/server"
 import reactions from "@convex/reactions/convex.config.js"
 import comments from "@hamzasaleemorg/convex-comments/convex.config.js"
 import resend from "@convex-dev/resend/convex.config.js"
-import sponsorAuth from "@/convex/plugins/sponsor/auth/component/sponsorAuth/convex.config"
+import sponsorship from "@si/sponsorship/convex.config.js"
+import sponsorAuth from "@/convex/sponsorship/auth/component/sponsorAuth/convex.config"
 import { convexEnv } from "@/convex/env"
 
 const app = defineApp({
@@ -12,5 +13,6 @@ app.use(reactions)
 app.use(comments)
 app.use(resend)
 app.use(sponsorAuth)
+app.use(sponsorship)
 
 export default app

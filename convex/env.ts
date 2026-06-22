@@ -14,4 +14,6 @@ export const convexEnv = {
   BETTER_AUTH_SECRET: v.optional(v.string()),
   VITE_SITE_URL: v.optional(v.string()),
   CORS_ALLOWED_ORIGINS: v.optional(v.string()),
+  SPONSOR_ORGANISATION_NAME: v.optional(v.string()),
+  SPONSOR_SUPPORT_EMAIL: v.optional(v.string()),
 }

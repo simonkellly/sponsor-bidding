@@ -1,7 +1,11 @@
 import { ConvexError, v } from "convex/values"
 import { components } from "@/convex/_generated/api"
-import { mutation, query } from "@/convex/_generated/server"
-import type { MutationCtx, QueryCtx } from "@/convex/_generated/server"
+import {
+  mutation,
+  query,
+  type MutationCtx,
+  type QueryCtx,
+} from "@/convex/_generated/server"
 import {
   impersonationBannerValidator,
   impersonationLinkResultValidator,
@@ -15,52 +19,49 @@ import {
 } from "@/convex/impersonation/model"
 import { createToken } from "@/convex/tokens"
 import { requireDirector } from "@/convex/permissions/principal"
-import {
-  findContactByAuthUserId,
-  requireImpersonatableSponsorContact,
-  resolvePortalAuthUserId,
-} from "@/convex/plugins/sponsor/lib/contacts"
-import { resolveSponsorPortalBaseUrl } from "@/convex/plugins/sponsor/siteUrls"
+import { actorKeyForUser } from "./actorKey"
+import { resolveSponsorPortalBaseUrl } from "./siteUrls"
 
-type SponsorImpersonationCtx = QueryCtx | MutationCtx
+type Ctx = QueryCtx | MutationCtx
 type JsonRecord = Record<string, string | number | boolean | null | undefined>
+
+interface ContactView {
+  id: string
+  sponsorId: string
+  name: string
+  active: boolean
+  portalAccess: boolean
+  authUserId?: string
+}
+
+async function requireActiveSponsor(ctx: Ctx, sponsorId: string) {
+  const sponsor: { active: boolean } | null = await ctx.runQuery(
+    components.sponsorship.admin.sponsors.getSponsor,
+    { sponsorId }
+  )
+  if (sponsor?.active !== true) {
+    throw new ConvexError({
+      code: "NOT_FOUND",
+      message: "Active sponsor not found.",
+    })
+  }
+}
 
 function isJsonRecord(value: object): value is JsonRecord {
   return !Array.isArray(value)
 }
 
-async function findSponsorSessionByToken(
-  ctx: SponsorImpersonationCtx,
-  sessionToken: string
-) {
+async function findSponsorSessionByToken(ctx: Ctx, sessionToken: string) {
   // oxlint-disable-next-line typescript/no-unsafe-assignment -- adapter boundary
   const result: object | null = await ctx.runQuery(
     components.sponsorAuth.adapter.findOne,
-    {
-      model: "session",
-      where: [{ field: "token", value: sessionToken }],
-    }
-  )
-  return result !== null && isJsonRecord(result) ? result : null
-}
-
-async function findSponsorAuthUser(
-  ctx: SponsorImpersonationCtx,
-  authUserId: string
-) {
-  // oxlint-disable-next-line typescript/no-unsafe-assignment -- adapter boundary
-  const result: object | null = await ctx.runQuery(
-    components.sponsorAuth.adapter.findOne,
-    {
-      model: "user",
-      where: [{ field: "_id", value: authUserId }],
-    }
+    { model: "session", where: [{ field: "token", value: sessionToken }] }
   )
   return result !== null && isJsonRecord(result) ? result : null
 }
 
 function impersonationSessionIdFromSponsorSession(
-  ctx: SponsorImpersonationCtx,
+  ctx: Ctx,
   session: JsonRecord
 ) {
   const raw = session.impersonationSessionId
@@ -69,57 +70,68 @@ function impersonationSessionIdFromSponsorSession(
     : null
 }
 
-function userIdFromSponsorSession(
-  ctx: SponsorImpersonationCtx,
-  session: JsonRecord
-) {
+function userIdFromSponsorSession(ctx: Ctx, session: JsonRecord) {
   const raw = session.impersonatedByUserId
   return typeof raw === "string" ? ctx.db.normalizeId("users", raw) : null
 }
 
+async function requireContact(
+  ctx: Ctx,
+  contactId: string
+): Promise<ContactView> {
+  const contact: ContactView | null = await ctx.runQuery(
+    components.sponsorship.admin.contacts.getContact,
+    { contactId }
+  )
+  if (contact === null) {
+    throw new ConvexError({
+      code: "NOT_FOUND",
+      message: "Active sponsor contact not found.",
+    })
+  }
+  return contact
+}
+
 export const createLink = mutation({
   args: {
-    sponsorId: v.id("sponsors"),
-    contactId: v.optional(v.id("sponsorContacts")),
+    sponsorId: v.string(),
+    contactId: v.optional(v.string()),
     reason: v.string(),
   },
   returns: impersonationLinkResultValidator,
   handler: async (ctx, args) => {
     const actorId = await requireDirector(ctx)
-    const { sponsor, contact } = await requireImpersonatableSponsorContact(
-      ctx,
-      {
-        sponsorId: args.sponsorId,
-        contactId: args.contactId,
-      }
-    )
-    const sponsorAuthUserId = contact.authUserId
-    if (sponsorAuthUserId === undefined) {
+    await requireActiveSponsor(ctx, args.sponsorId)
+    const contact: ContactView =
+      args.contactId === undefined
+        ? await ctx.runMutation(
+            components.sponsorship.admin.sponsors.ensurePrimaryContact,
+            { actorKey: actorKeyForUser(actorId), sponsorId: args.sponsorId }
+          )
+        : await requireContact(ctx, args.contactId)
+    if (contact.sponsorId !== args.sponsorId || !contact.active) {
+      throw new ConvexError({
+        code: "NOT_FOUND",
+        message: "Active sponsor contact not found.",
+      })
+    }
+    if (contact.authUserId === undefined) {
       throw new ConvexError({
         code: "BAD_REQUEST",
         message: "Sponsor contact does not have a portal auth account yet.",
       })
     }
-    const authUser = await findSponsorAuthUser(ctx, sponsorAuthUserId)
-    if (authUser === null) {
-      throw new ConvexError({
-        code: "NOT_FOUND",
-        message: "Sponsor auth account not found.",
-      })
-    }
-
     const { token, ticketExpiresAt, sessionExpiresAt } =
       await insertImpersonationTicket(ctx, {
         actorId,
         reason: args.reason,
         target: {
           type: "sponsor",
-          sponsorId: sponsor._id,
-          sponsorAuthUserId,
-          contactId: contact._id,
+          sponsorId: args.sponsorId,
+          sponsorAuthUserId: contact.authUserId,
+          contactId: contact.id,
         },
       })
-
     return impersonationLinkResult(
       resolveSponsorPortalBaseUrl(),
       "/sponsor/impersonate",
@@ -149,71 +161,26 @@ export const redeemToken = mutation({
         message: "Impersonation link is invalid or expired.",
       })
     }
-    const sponsor = await ctx.db.get("sponsors", ticket.target.sponsorId)
-    if (sponsor?.active !== true) {
+    const contactId = ticket.target.contactId
+    if (contactId === undefined) {
       throw new ConvexError({
         code: "NOT_FOUND",
-        message: "Active sponsor not found.",
+        message: "Active sponsor contact not found.",
       })
     }
-
-    let contactName = sponsor.name
-    if (ticket.target.contactId !== undefined) {
-      const contact = await ctx.db.get(
-        "sponsorContacts",
-        ticket.target.contactId
-      )
-      if (
-        contact?.sponsorId !== sponsor._id ||
-        contact.authUserId !== ticket.target.sponsorAuthUserId ||
-        !contact.active ||
-        !contact.portalAccess
-      ) {
-        throw new ConvexError({
-          code: "NOT_FOUND",
-          message: "Active sponsor contact not found.",
-        })
-      }
-      contactName = contact.name
-    } else {
-      const linkedContact = await findContactByAuthUserId(
-        ctx,
-        ticket.target.sponsorAuthUserId
-      )
-      if (linkedContact !== null) {
-        if (
-          linkedContact.sponsorId !== sponsor._id ||
-          !linkedContact.active ||
-          !linkedContact.portalAccess
-        ) {
-          throw new ConvexError({
-            code: "NOT_FOUND",
-            message: "Active sponsor contact not found.",
-          })
-        }
-        contactName = linkedContact.name
-      } else if (
-        (await resolvePortalAuthUserId(ctx, sponsor)) !==
-        ticket.target.sponsorAuthUserId
-      ) {
-        throw new ConvexError({
-          code: "NOT_FOUND",
-          message: "Active sponsor not found.",
-        })
-      }
-    }
-
-    const authUser = await findSponsorAuthUser(
-      ctx,
-      ticket.target.sponsorAuthUserId
-    )
-    if (authUser === null) {
+    await requireActiveSponsor(ctx, ticket.target.sponsorId)
+    const contact = await requireContact(ctx, contactId)
+    if (
+      contact.sponsorId !== ticket.target.sponsorId ||
+      contact.authUserId !== ticket.target.sponsorAuthUserId ||
+      !contact.active ||
+      !contact.portalAccess
+    ) {
       throw new ConvexError({
         code: "NOT_FOUND",
-        message: "Sponsor auth account not found.",
+        message: "Active sponsor contact not found.",
       })
     }
-
     const sessionToken = createToken()
     await ctx.runMutation(components.sponsorAuth.adapter.create, {
       input: {
@@ -234,11 +201,10 @@ export const redeemToken = mutation({
       redeemedAt: now,
       redeemedSession: { kind: "sponsor", sponsorSessionToken: sessionToken },
     })
-
     return {
       sessionToken,
       sessionExpiresAt: ticket.sessionExpiresAt,
-      sponsorName: contactName,
+      sponsorName: contact.name,
       actorName: await getUserName(ctx, ticket.createdByUserId),
     }
   },
@@ -249,9 +215,7 @@ export const end = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const session = await findSponsorSessionByToken(ctx, args.sessionToken)
-    if (session === null || typeof session._id !== "string") {
-      return null
-    }
+    if (session === null || typeof session._id !== "string") return null
     const ticketId = impersonationSessionIdFromSponsorSession(ctx, session)
     if (ticketId !== null) {
       await ctx.db.patch("impersonationSessions", ticketId, {
@@ -282,13 +246,9 @@ export const current = query({
     }
     const ticketId = impersonationSessionIdFromSponsorSession(ctx, session)
     const actorUserId = userIdFromSponsorSession(ctx, session)
-    if (ticketId === null || actorUserId === null) {
-      return null
-    }
+    if (ticketId === null || actorUserId === null) return null
     const ticket = await ctx.db.get("impersonationSessions", ticketId)
-    if (ticket?.target.type !== "sponsor") {
-      return null
-    }
+    if (ticket?.target.type !== "sponsor") return null
     return await buildImpersonationBanner(ctx, {
       ticket,
       actorUserId,

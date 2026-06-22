@@ -54,7 +54,9 @@ type Env = {
   readonly SITE_URL: string;
   readonly SPONSORSHIP_EMAIL_SENDER_ADDRESS: string;
   readonly SPONSOR_BETTER_AUTH_SECRET: string;
+  readonly SPONSOR_ORGANISATION_NAME: string | undefined;
   readonly SPONSOR_SITE_URL: string;
+  readonly SPONSOR_SUPPORT_EMAIL: string | undefined;
   readonly VITE_SITE_URL: string | undefined;
   readonly WCA_2FA_SECRET: string;
 };
