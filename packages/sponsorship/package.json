@@ -23,6 +23,7 @@
     "./domain/bidding": "./src/domain/bidding.ts",
     "./domain/competition-lifecycle": "./src/domain/competition-lifecycle.ts",
     "./domain/sponsor-bid-status": "./src/domain/sponsor-bid-status.ts",
+    "./domain/text": "./src/domain/text.ts",
     "./domain/visibility": "./src/domain/visibility.ts",
     "./email": "./src/email.ts",
     "./server/admin": "./src/server/admin.ts",

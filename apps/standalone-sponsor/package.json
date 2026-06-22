@@ -1,0 +1,36 @@
+{
+  "name": "@si/standalone-sponsor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b && vite build",
+    "codegen": "convex codegen",
+    "deploy": "convex deploy --cmd 'bun run build'",
+    "dev": "vite --port 5175",
+    "dev:backend": "convex dev",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@auth/core": "catalog:",
+    "@convex-dev/auth": "catalog:",
+    "@convex-dev/better-auth": "catalog:",
+    "@si/sponsorship": "workspace:*",
+    "@si/ui": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "better-auth": "catalog:",
+    "convex": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "sonner": "catalog:",
+    "vite": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:"
+  }
+}
