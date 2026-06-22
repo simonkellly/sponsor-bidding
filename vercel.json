@@ -3,7 +3,7 @@
   "git": {
     "deploymentEnabled": false
   },
-  "buildCommand": "bun run build:deploy",
+  "buildCommand": "bun run deploy:hq",
   "installCommand": "bun install",
   "outputDirectory": "dist",
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]

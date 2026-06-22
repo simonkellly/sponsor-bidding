@@ -11,10 +11,17 @@ Internal operations platform for Speedcubing Ireland — competitions, tasks, te
 
 ```sh
 bun install
-bun run convex dev   # links your Convex deployment
 ```
 
-### Environment
+Choose a dev profile — see **[docs/development.md](docs/development.md)** for the full guide:
+
+```sh
+bun setup          # interactive: HQ, standalone, or both
+bun setup hq       # full HQ stack (all integrations)
+bun setup standalone
+```
+
+### Environment (HQ integrations)
 
 The wizard prompts for credentials interactively, so it helps to know what
 it will ask for before you start. Run it in dry-run mode first to get the full
@@ -119,10 +126,13 @@ For production: `CONVEX_PROD=1 bun run auth <provider>`.
 ## Running
 
 ```sh
-bun run dev
+bun dev               # last-used profile (HQ or standalone stack)
+bun dev hq            # HQ UI (:5173) + Convex + sponsor portal (:5174)
+bun dev standalone    # standalone admin (:5175) + portal (:5174)
 ```
 
-Starts HQ frontend (`:5173`), sponsor portal (`:5174`), and Convex dev sync in parallel.
+See [docs/development.md](docs/development.md) for profiles, env model, and preflight checks.
+See [docs/sponsorship-platform.md](docs/sponsorship-platform.md) for sponsorship architecture.
 
 After the first deploy (or on a fresh dev deployment), run the bootstrap mutation from the [Convex dashboard](https://dashboard.convex.dev): **`seed/mutations:run`**.
 
@@ -131,22 +141,27 @@ It is idempotent and safe to re-run. It ensures all default teams and task label
 ## Deploying
 
 ```sh
-bun run build:deploy   # convex deploy + frontend build
+bun run deploy:hq   # convex deploy + HQ frontend build
 ```
 
 When deploying on vercel `CONVEX_DEPLOY_KEY` also needs to be set
 
 ## Scripts
 
-| Command                           | What it does                     |
-| --------------------------------- | -------------------------------- |
-| `bun run test`                    | Vitest (watch)                   |
-| `bun run test:once`               | Vitest (CI)                      |
-| `bun run lint` / `lint:fix`       | Oxlint                           |
-| `bun run format` / `format:check` | Oxfmt                            |
-| `bun run typecheck`               | tsc + tsgo (Convex)              |
-| `bun run email:dev`               | Preview sponsor email templates  |
-| `bun run openapi-ts`              | Regenerate WCA/Canva API clients |
+| Command                                       | What it does                               |
+| --------------------------------------------- | ------------------------------------------ |
+| `bun run check`                               | format + lint + typecheck + test           |
+| `bun setup` / `bun setup hq` / `standalone`   | Interactive, idempotent profile setup      |
+| `bun dev` / `bun dev hq` / `standalone`       | Start a dev stack (preflight included)     |
+| `bun doctor`                                  | Validate local env for configured profiles |
+| `bun run build:all`                           | Build HQ, portal, and standalone           |
+| `bun run test`                                | Vitest (watch)                             |
+| `bun run test:once`                           | Vitest (CI)                                |
+| `bun run lint` / `lint:fix`                   | Oxlint                                     |
+| `bun run format` / `format:check`             | Oxfmt                                      |
+| `bun run typecheck`                           | tsc + tsgo (Convex)                        |
+| `bun run email:dev`                           | Preview sponsor email templates            |
+| `bun run openapi-ts`                          | Regenerate WCA/Canva API clients           |
 
 ## Project layout
 
